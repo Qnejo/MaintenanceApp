@@ -1,0 +1,53 @@
+﻿@using Radzen.Blazor
+@using Radzen
+@inject DialogService DialogService
+@inject NotificationService NotificationService
+@inject NavigationManager NavigationManager
+
+
+<RadzenTextBox @bind-Value="username"
+               Placeholder="Имя пользователя"
+               Style="margin-bottom: 1rem; width: 100%;" />
+
+<RadzenPassword @bind-Value="password"
+                Placeholder="Пароль"
+                Style="margin-bottom: 1.5rem; width: 100%;" />
+
+<RadzenStack Orientation="Orientation.Horizontal" Gap="2rem" JustifyContent="JustifyContent.Center">
+    <RadzenButton Text="Войти"
+                  ButtonStyle="ButtonStyle.Primary"
+                  Click="@OnLogin" />
+    <RadzenButton Text="Отмена"
+                  ButtonStyle="ButtonStyle.Secondary"
+                  Click="@(() => DialogService.Close())" />
+</RadzenStack>
+
+@code {
+    private string username = "";
+    private string password = "";
+
+    private async Task OnLogin()
+    {
+        if (username == "admin" && password == "123")
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Success,
+                Summary = "Успешный вход",
+                Detail = $"Добро пожаловать, {username}!",
+                Duration = 3000,
+            });
+            DialogService.Close(true);
+        }
+        else
+        {
+            NotificationService.Notify(new NotificationMessage
+            {
+                Severity = NotificationSeverity.Error,
+                Summary = "Ошибка входа",
+                Detail = "Неверный логин или пароль",
+                Duration = 5000,
+            });
+        }
+    }
+}

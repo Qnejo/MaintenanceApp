@@ -1,0 +1,78 @@
+﻿@inherits LayoutComponentBase
+@inject DialogService DialogService
+
+<RadzenComponents />
+
+<RadzenLayout style="position: relative;">
+    <RadzenHeader>
+        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0" Style="width: 100%;">
+            <RadzenSidebarToggle Click="@(() => sidebarExpanded = !sidebarExpanded)" />
+            <RadzenLabel Text="Система управления техническим обслуживанием" />
+
+            <div style="margin-left: auto;"></div>  @* Толкаем профиль вправо *@
+
+            <RadzenProfileMenu>
+                <Template>
+                    <RadzenGravatar Email="user@example.com">
+                    </RadzenGravatar>
+                </Template>
+                <ChildContent>
+                    <RadzenProfileMenuItem Text="Настройки" Path="buttons" Icon="settings"></RadzenProfileMenuItem>
+                    <RadzenProfileMenuItem Text="Выход" Path="menu" Icon="logout"></RadzenProfileMenuItem>
+                </ChildContent>
+            </RadzenProfileMenu>
+        </RadzenStack>
+    </RadzenHeader>
+    <RadzenMediaQuery Query="(max-width: 768px)" Change=@OnMobileChange />
+    @if (isMobile)
+    {
+        <RadzenSidebar FullHeight="true" Responsive="false" @bind-Expanded="@sidebarExpanded" style="position: absolute; z-index: 3">
+            <RadzenStack AlignItems="AlignItems.End" class="rz-p-2">
+                <RadzenButton Icon="west" Variant="Variant.Text" ButtonStyle="ButtonStyle.Secondary" Click="@(() => sidebarExpanded = false)" />
+            </RadzenStack>
+            <RadzenPanelMenu>
+                <RadzenPanelMenuItem Text="Home" Icon="home" />
+                <RadzenPanelMenuItem Text="Users" Icon="account_box" />
+            </RadzenPanelMenu>
+            <div class="rz-p-4">
+                Sidebar
+            </div>
+        </RadzenSidebar>
+        @if (sidebarExpanded)
+        {
+            <div @onclick="@(() => sidebarExpanded = false)" class="rz-dialog-mask" style="position: absolute; z-index: 2"></div>
+        }
+    }
+    else
+    {
+        <RadzenSidebar @bind-Expanded="@sidebarExpanded">
+            <RadzenPanelMenu>
+                <RadzenPanelMenuItem Text="Дом" Icon="home" Path="/" />
+                <RadzenPanelMenuItem Text="Пользователи" Icon="group" Path="/users" />
+                <RadzenPanelMenuItem Text="Планирование" Icon="calendar_clock" Path="/scheduling" />
+                <RadzenPanelMenuItem Text="Оборудование" Icon="lab_panel" Path="/equipment" />
+                <RadzenPanelMenuItem Text="Отчеты" Icon="lab_profile" Path="/reports" />
+                <RadzenPanelMenuItem Text="Справочники" Icon="developer_guide" Path="/dictionaries" />
+            </RadzenPanelMenu>
+            <div class="rz-p-4">
+                v.0.1
+            </div>
+        </RadzenSidebar>
+    }
+    <RadzenBody>
+        <div class="rz-p-4">
+            @Body
+        </div>
+    </RadzenBody>
+</RadzenLayout>
+
+@code {
+    bool sidebarExpanded = false;
+    bool isMobile = false;
+
+    void OnMobileChange(bool matches)
+    {
+        isMobile = matches;
+        StateHasChanged();
+    }
+}
