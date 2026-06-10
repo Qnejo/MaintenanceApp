@@ -1,0 +1,200 @@
+﻿@page "/equipment"
+@using MaintenanceApp.Data.Models;
+@using System.Collections.ObjectModel;
+@using MaintenanceApp.Components.Dialogs;
+@inject DialogService DialogService
+
+<!-- Страница для отображения списка оборудования, его статуса и плановых ТО-->
+<RadzenCard>
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <RadzenText Tag="Tag.H1" TextStyle="TextStyle.H6">Оборудование</RadzenText>
+    </div>
+
+    <div style="display: flex; gap: 20px; margin-bottom: 25px; flex-wrap: wrap;">
+        <!-- Всего оборудования -->
+        <RadzenCard Style="flex: 1; min-width: 150px; padding: 15px; text-align: center;">
+            <RadzenIcon Icon="precision_manufacturing" Style="font-size: 28px; color: #1976d2;" />
+            <div style="font-size: 28px; font-weight: bold; margin-top: 8px;">@TotalEquipment</div>
+            <div style="font-size: 12px; color: #666;">Всего оборудования</div>
+        </RadzenCard>
+
+        <!-- Работает -->
+        <RadzenCard Style="flex: 1; min-width: 150px; padding: 15px; text-align: center;">
+            <RadzenIcon Icon="check_circle" Style="font-size: 28px; color: #2e7d32;" />
+            <div style="font-size: 28px; font-weight: bold; margin-top: 8px;">@EquipmentWorking</div>
+            <div style="font-size: 12px; color: #666;">Работает</div>
+        </RadzenCard>
+
+        <!-- Требует ремонта -->
+        <RadzenCard Style="flex: 1; min-width: 150px; padding: 15px; text-align: center;">
+            <RadzenIcon Icon="build" Style="font-size: 28px; color: #ed6c02;" />
+            <div style="font-size: 28px; font-weight: bold; margin-top: 8px;">@EquipmentNeedsRepair</div>
+            <div style="font-size: 12px; color: #666;">Требует ремонта</div>
+        </RadzenCard>
+
+        <!-- Просрочено ТО -->
+        <RadzenCard Style="flex: 1; min-width: 150px; padding: 15px; text-align: center;">
+            <RadzenIcon Icon="warning" Style="font-size: 28px; color: #d32f2f;" />
+            <div style="font-size: 28px; font-weight: bold; margin-top: 8px;">@OverdueMaintenance</div>
+            <div style="font-size: 12px; color: #666;">Просрочено ТО</div>
+        </RadzenCard>
+    </div>
+
+    <!-- Кнопки для редактирования и удаления выбранного оборудования -->
+    <div style="margin-bottom: 15px; justify-content: space-between; display: flex;">
+
+        <div>
+            <RadzenButton Text="Добавить" Icon="add" ButtonStyle="ButtonStyle.Primary" />
+        </div>
+
+        <div style="gap: 10px; display: flex;">
+            @if (!selectionMode)
+            {
+                <RadzenButton Text="Выбрать несколько"
+                              Icon="check_box"
+                              ButtonStyle="ButtonStyle.Primary"
+                              Click="@(() => selectionMode = true)" />
+            }
+            else
+            {
+                <RadzenButton Text="Отмена"
+                              Icon="close"
+                              ButtonStyle="ButtonStyle.Primary"
+                              Click="@CancelSelection" />
+            }
+
+
+            <RadzenButton Text="Удалить"
+                          Icon="delete"
+                          ButtonStyle="ButtonStyle.Danger"
+                          Disabled="!(selectionMode && equipment.Any(e => e.IsSelected))"
+                          Click="@DeleteSelected" />
+        </div>
+
+    </div>
+
+    <!-- Таблица с оборудованием -->
+    <RadzenDataGrid Data="@equipment" 
+                    TItem="Equipment"
+                    AllowPaging="true"
+                    PageSize="10"
+                    AllowSorting="true"
+                    AllowFiltering="true"
+                    AllowAlternatingRows="false"
+                    RowClick="@(args => OpenDetails(args.Data))"
+                    FilterText="Фильтр"
+                    AndOperatorText="И"
+                    OrOperatorText="ИЛИ"
+                    ApplyFilterText="Применить"
+                    ClearFilterText="Очистить"
+                    EqualsText="Равно"
+                    NotEqualsText="Не равно"
+                    ContainsText="Содержит"
+                    DoesNotContainText="Не содержит"
+                    StartsWithText="Начинается с"
+                    EndsWithText="Заканчивается на"
+                    LessThanText="Меньше"
+                    LessThanOrEqualsText="Меньше или равно"
+                    GreaterThanText="Больше"
+                    GreaterThanOrEqualsText="Больше или равно"
+                    IsNullText="Пусто"
+                    IsNotNullText="Не пусто">
+
+        <Columns>
+            @if (selectionMode)
+            {
+                <RadzenDataGridColumn Sortable="false" Filterable="false" TItem="Equipment" Width="60px">
+                    <Template Context="item">
+                        <div @onclick:stopPropagation="true" style="display: flex; justify-content: center;">
+                            <RadzenCheckBox @bind-Value="item.IsSelected"
+                                            @bind-Value:event="oninput"
+                                            Style="transform: scale(1.3);" 
+                                            ValueChanged="@((bool value) => { item.IsSelected = value; OnSelectionChanged(); })" />
+                        </div>
+                    </Template>
+                </RadzenDataGridColumn>
+            }
+            <RadzenDataGridColumn TItem="Equipment" Property="Name" Title="Название" />
+            <RadzenDataGridColumn TItem="Equipment" Property="Location" Title="Расположение" />
+            <RadzenDataGridColumn TItem="Equipment" Property="InventoryNumber" Title="Инв. номер" />
+            <RadzenDataGridColumn TItem="Equipment" Property="Status" Title="Статус" />
+            <RadzenDataGridColumn TItem="Equipment" Property="NextMaintenanceDate" Title="Следующее ТО" FormatString="{0:dd.MM.yyyy}" />
+        </Columns>
+    </RadzenDataGrid>
+
+</RadzenCard>
+
+<style>
+    .rz-data-grid .rz-grid-table tbody tr:hover {
+        background-color: #e3f2fd !important;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+</style>
+
+@code {
+    private bool selectionMode = false;
+
+    private ObservableCollection<Equipment> equipment = new()
+    {
+        new Equipment { Id = 1, Name = "Компрессор", Manufacturer = "ABC Corp", Model = "Model X", Description = "Описание компрессора", SerialNumber = "SN-001", Location = "Цех 1", InventoryNumber = "INV-001", Status = "Работает", NextMaintenanceDate = DateTime.Now.AddMonths(1), IsSelected = false },
+        new Equipment { Id = 2, Name = "Насос", Manufacturer = "XYZ Inc", Model = "Model Y", Description = "Описание насоса", SerialNumber = "SN-002", Location = "Цех 2", InventoryNumber = "INV-002", Status = "Требует ремонта", NextMaintenanceDate = DateTime.Now.AddMonths(2), IsSelected = false },
+        new Equipment { Id = 3, Name = "Генератор", Manufacturer = "123 Ltd", Model = "Model Z", Description = "Описание генератора", SerialNumber = "SN-003", Location = "Цех 3", InventoryNumber = "INV-003", Status = "Работает", NextMaintenanceDate = DateTime.Now.AddMonths(3), IsSelected = false }
+    };
+
+    // Методы для получения статистики по оборудованию
+    private int TotalEquipment => equipment.Count;
+    private int EquipmentWorking => equipment.Count(e => e.Status == "Работает");
+    private int EquipmentNeedsRepair => equipment.Count(e => e.Status == "Требует ремонта");
+    private int OverdueMaintenance => equipment.Count(e => e.NextMaintenanceDate < DateTime.Now);
+
+    private void OnSelectionChanged()
+    {
+        StateHasChanged();
+    }
+
+    // Метод для отмены режима выбора
+    private void CancelSelection()
+    {
+        selectionMode = false;
+        foreach (var e in equipment)
+        {
+            e.IsSelected = false;
+        }
+        StateHasChanged();
+    }
+
+    // Метод для удаления выбранного оборудования
+    private async Task DeleteSelected()
+    {
+        var selectedEquipment = equipment.Where(e => e.IsSelected).ToList();
+
+        if (selectedEquipment.Count == 0)
+            return;
+
+        var confirm = await DialogService.Confirm(
+            $"Вы уверены, что хотите удалить {selectedEquipment.Count} выбранных элементов?",
+            "Подтверждение удаления",
+            new ConfirmOptions { OkButtonText = "Да", CancelButtonText = "Нет" });
+
+        if (confirm == true)
+        {
+            foreach (var eq in selectedEquipment)
+            {
+                equipment.Remove(eq);
+            }
+            StateHasChanged();
+        }
+    }
+
+    // Метод для просмотра выбранного оборудования (показывает диалог с детальной информацией)
+    private async Task OpenDetails(Equipment equipment)
+    {
+        await DialogService.OpenAsync<EquipmentDetailsDialog>(
+            $"Оборудование #{equipment.Id}",
+            new Dictionary<string, object?> { { "Equipment", equipment } },
+            new DialogOptions { Width = "500px", Height = "auto" }
+        );
+    }
+
+}

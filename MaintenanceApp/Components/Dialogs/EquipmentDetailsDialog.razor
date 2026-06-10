@@ -1,0 +1,110 @@
+﻿@using MaintenanceApp.Data.Models
+@inject DialogService DialogService
+
+<div style="padding: 24px; min-width: 450px; max-width: 600px;">
+    <!-- Заголовок с иконкой -->
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 2px solid #e0e0e0;">
+        <RadzenIcon Icon="precision_manufacturing" Style="font-size: 32px; color: #1976d2;" />
+        <div>
+            <div style="font-size: 20px; font-weight: 600; color: #1a1a1a;">@Equipment.Name</div>
+            <div style="font-size: 13px; color: #666; margin-top: 4px;">Инв. № @Equipment.InventoryNumber</div>
+        </div>
+    </div>
+
+    <!-- Информационные карточки (две колонки) -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+        <!-- Левая колонка -->
+        <div>
+            <div style="margin-bottom: 16px;">
+                <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px;">Производитель</div>
+                <div style="font-size: 15px; font-weight: 500; margin-top: 4px;">@Equipment.Manufacturer</div>
+            </div>
+            <div style="margin-bottom: 16px;">
+                <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px;">Модель</div>
+                <div style="font-size: 15px; font-weight: 500; margin-top: 4px;">@Equipment.Model</div>
+            </div>
+            <div style="margin-bottom: 16px;">
+                <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px;">Серийный номер</div>
+                <div style="font-size: 14px; font-family: monospace; margin-top: 4px;">@Equipment.SerialNumber</div>
+            </div>
+        </div>
+
+        <!-- Правая колонка -->
+        <div>
+            <div style="margin-bottom: 16px;">
+                <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px;">Местоположение</div>
+                <div style="font-size: 15px; font-weight: 500; margin-top: 4px;">
+                    <RadzenIcon Icon="location_on" Style="font-size: 16px; vertical-align: middle; margin-right: 4px; color: #666;" />
+                    @Equipment.Location
+                </div>
+            </div>
+            <div style="margin-bottom: 16px;">
+                <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px;">Статус</div>
+                <div style="margin-top: 6px;">
+                    @if (Equipment.Status == "Работает")
+                    {
+                        <RadzenBadge BadgeStyle="BadgeStyle.Success" Style="background: #e8f5e9; color: #2e7d32; border-radius: 20px; padding: 4px 12px;">
+                            <RadzenIcon Icon="check_circle" Style="font-size: 14px; margin-right: 4px; vertical-align: middle;" />
+                            @Equipment.Status
+                        </RadzenBadge>
+                    }
+                    else if (Equipment.Status == "Требует ремонта")
+                    {
+                        <RadzenBadge BadgeStyle="BadgeStyle.Warning" Style="background: #fff3e0; color: #ed6c02; border-radius: 20px; padding: 4px 12px;">
+                            <RadzenIcon Icon="build" Style="font-size: 14px; margin-right: 4px; vertical-align: middle;" />
+                            @Equipment.Status
+                        </RadzenBadge>
+                    }
+                    else
+                    {
+                        <RadzenBadge BadgeStyle="BadgeStyle.Danger" Style="background: #ffebee; color: #d32f2f; border-radius: 20px; padding: 4px 12px;">
+                            <RadzenIcon Icon="warning" Style="font-size: 14px; margin-right: 4px; vertical-align: middle;" />
+                            @Equipment.Status
+                        </RadzenBadge>
+                    }
+                </div>
+            </div>
+            <div style="margin-bottom: 16px;">
+                <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px;">Следующее ТО</div>
+                <div style="font-size: 15px; font-weight: 500; margin-top: 4px;">
+                    <RadzenIcon Icon="event" Style="font-size: 16px; vertical-align: middle; margin-right: 4px; color: #666;" />
+                    @Equipment.NextMaintenanceDate.ToString("dd.MM.yyyy")
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Описание (на всю ширину) -->
+    @if (!string.IsNullOrEmpty(Equipment.Description))
+    {
+        <div style="background: #f5f5f5; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+            <div style="font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">Описание</div>
+            <div style="font-size: 14px; line-height: 1.5; color: #333;">@Equipment.Description</div>
+        </div>
+    }
+
+    <!-- Кнопки действий -->
+    <div style="display: flex; justify-content: flex-end; gap: 12px; padding-top: 16px; border-top: 2px solid #e0e0e0; margin-top: 8px;">
+        <RadzenButton Text="Редактировать" Icon="edit" ButtonStyle="ButtonStyle.Primary"
+                      Click="@(() => { DialogService.Close(); EditRequested.InvokeAsync(Equipment); })" />
+    </div>
+</div>
+
+<style>
+    /* Плавные анимации для диалога */
+    .rz-badge {
+        transition: all 0.2s ease;
+    }
+
+    .rz-button {
+        transition: all 0.2s ease;
+    }
+</style>
+
+@code {
+    [Parameter]
+    public Equipment Equipment { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<Equipment> EditRequested { get; set; }
+}
