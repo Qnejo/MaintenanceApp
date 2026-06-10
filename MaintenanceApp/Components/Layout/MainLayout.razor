@@ -1,5 +1,7 @@
 ﻿@inherits LayoutComponentBase
 @inject DialogService DialogService
+@inject Services.DeviceService DeviceService
+@inject IJSRuntime JS
 
 <RadzenComponents />
 
@@ -31,8 +33,12 @@
                 <RadzenButton Icon="west" Variant="Variant.Text" ButtonStyle="ButtonStyle.Secondary" Click="@(() => sidebarExpanded = false)" />
             </RadzenStack>
             <RadzenPanelMenu>
-                <RadzenPanelMenuItem Text="Home" Icon="home" />
-                <RadzenPanelMenuItem Text="Users" Icon="account_box" />
+                <RadzenPanelMenuItem Text="Дом" Icon="home" Path="/" />
+                <RadzenPanelMenuItem Text="Пользователи" Icon="group" Path="/users" />
+                <RadzenPanelMenuItem Text="Планирование" Icon="calendar_clock" Path="/maintenances" />
+                <RadzenPanelMenuItem Text="Оборудование" Icon="lab_panel" Path="/equipments" />
+                <RadzenPanelMenuItem Text="Отчеты" Icon="lab_profile" Path="/reports" />
+                <RadzenPanelMenuItem Text="Справочники" Icon="developer_guide" Path="/dictionaries" />
             </RadzenPanelMenu>
             <div class="rz-p-4">
                 Sidebar
@@ -49,8 +55,8 @@
             <RadzenPanelMenu>
                 <RadzenPanelMenuItem Text="Дом" Icon="home" Path="/" />
                 <RadzenPanelMenuItem Text="Пользователи" Icon="group" Path="/users" />
-                <RadzenPanelMenuItem Text="Планирование" Icon="calendar_clock" Path="/scheduling" />
-                <RadzenPanelMenuItem Text="Оборудование" Icon="lab_panel" Path="/equipment" />
+                <RadzenPanelMenuItem Text="Планирование" Icon="calendar_clock" Path="/maintenances" />
+                <RadzenPanelMenuItem Text="Оборудование" Icon="lab_panel" Path="/equipments" />
                 <RadzenPanelMenuItem Text="Отчеты" Icon="lab_profile" Path="/reports" />
                 <RadzenPanelMenuItem Text="Справочники" Icon="developer_guide" Path="/dictionaries" />
             </RadzenPanelMenu>
@@ -60,7 +66,7 @@
         </RadzenSidebar>
     }
     <RadzenBody>
-        <div class="rz-p-4">
+        <div class="rz-p-2">
             @Body
         </div>
     </RadzenBody>
@@ -74,7 +80,7 @@
     void OnMobileChange(bool matches)
     {
         isMobile = matches;
+        DeviceService.SetMobile(matches);
         StateHasChanged();
     }
-
 }

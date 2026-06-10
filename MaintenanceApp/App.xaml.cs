@@ -9,7 +9,7 @@
 
         protected override Window CreateWindow(IActivationState? activationState)
         {
-            return new Window(new MainPage()) { Title = "MaintenanceApp" };
+            return new Window(new MainPage()) { Title = "Maintenance App" };
         }
     }
 }

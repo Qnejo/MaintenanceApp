@@ -1,0 +1,289 @@
+﻿@page "/equipments/edit/{Id:int}"
+@page "/equipments/add"
+@using MaintenanceApp.Data.Models
+@inject DialogService DialogService
+@inject NavigationManager Navigation
+@inject Services.DeviceService DeviceService
+
+@if (!DeviceService.IsMobile)
+{
+    <RadzenCard>
+        <!-- Заголовок -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <RadzenText Tag="Tag.H1" TextStyle="TextStyle.H6">
+                @(IsAddMode ? "Добавление оборудования" : $"Редактирование: {Equipment.Name}")
+            </RadzenText>
+            <RadzenButton Icon="close" ButtonStyle="ButtonStyle.Light"
+                          Size="ButtonSize.Small" Click="@(() => Navigation.NavigateTo("/equipments"))" />
+        </div>
+
+        <!-- Форма -->
+        <RadzenTemplateForm Data="@Equipment" Submit="@(() => OnSave())" TItem="Equipment">
+            <!-- На телефоне одна колонка, на планшете/ПК две -->
+            <div class="form-grid">
+                <!-- Левая колонка / первая половина на телефоне -->
+                <div>
+                    <div class="form-field">
+                        <RadzenLabel Text="Название *" />
+                        <RadzenTextBox @bind-Value="@Equipment.Name"
+                                       Style="resize: none; width: 100%;"
+                                       Placeholder="Введите название оборудования" />
+                        <RadzenRequiredValidator Component="Equipment.Name" Text="Название обязательно" />
+                    </div>
+
+                    <div class="form-field">
+                        <RadzenLabel Text="Инвентарный номер *" />
+                        <RadzenTextBox @bind-Value="@Equipment.InventoryNumber"
+                                       Style="width: 100%;"
+                                       Placeholder="Например: INV-001" />
+                        <RadzenRequiredValidator Component="Equipment.InventoryNumber" Text="Инв. номер обязателен" />
+                    </div>
+
+                    <div class="form-field">
+                        <RadzenLabel Text="Производитель" />
+                        <RadzenTextBox @bind-Value="@Equipment.Manufacturer"
+                                       Style="width: 100%;"
+                                       Placeholder="Производитель оборудования" />
+                    </div>
+
+                    <div class="form-field">
+                        <RadzenLabel Text="Модель" />
+                        <RadzenTextBox @bind-Value="@Equipment.Model"
+                                       Style="width: 100%;"
+                                       Placeholder="Модель оборудования" />
+                    </div>
+                </div>
+
+                <!-- Правая колонка / вторая половина на телефоне -->
+                <div>
+                    <div class="form-field">
+                        <RadzenLabel Text="Статус" />
+                        <RadzenDropDown @bind-Value="@Equipment.Status"
+                                        Data="@statuses"
+                                        Style="width: 100%;" />
+                    </div>
+
+                    <div class="form-field">
+                        <RadzenLabel Text="Местоположение" />
+                        <RadzenTextBox @bind-Value="@Equipment.Location"
+                                       Style="width: 100%;"
+                                       Placeholder="Цех, участок" />
+                    </div>
+
+                    <div class="form-field">
+                        <RadzenLabel Text="Дата следующего ТО" />
+                        <RadzenDatePicker @bind-Value="@Equipment.NextMaintenanceDate"
+                                          Style="width: 100%;"
+                                          ShowTime="false" />
+                    </div>
+
+                    <div class="form-field">
+                        <RadzenLabel Text="Серийный номер" />
+                        <RadzenTextBox @bind-Value="@Equipment.SerialNumber"
+                                       Style="width: 100%;"
+                                       Placeholder="Серийный номер" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Описание (на всю ширину) -->
+            <div class="form-field">
+                <RadzenLabel Text="Описание" />
+                <RadzenTextArea @bind-Value="@Equipment.Description"
+                                Style="width: 100%; min-height: 100px;"
+                                Placeholder="Описание оборудования" />
+            </div>
+
+            <!-- Кнопка -->
+            <div class="form-actions">
+                <RadzenButton Text="Сохранить"
+                              Icon="save"
+                              ButtonStyle="ButtonStyle.Primary"
+                              ButtonType="ButtonType.Submit"
+                              Style="width: 100%;" />
+            </div>
+        </RadzenTemplateForm>
+    </RadzenCard>
+}
+else
+{
+    <!-- Заголовок -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <RadzenText Tag="Tag.H1" TextStyle="TextStyle.H6">
+            @(IsAddMode ? "Добавление оборудования" : $"Редактирование: {Equipment.Name}")
+        </RadzenText>
+        <RadzenButton Icon="close" ButtonStyle="ButtonStyle.Light"
+                      Size="ButtonSize.Small" Click="@(() => Navigation.NavigateTo("/equipments"))" />
+    </div>
+
+    <!-- Форма -->
+    <RadzenTemplateForm Data="@Equipment" Submit="@(() => OnSave())" TItem="Equipment">
+        <!-- На телефоне одна колонка, на планшете/ПК две -->
+        <div class="form-grid">
+            <!-- Левая колонка / первая половина на телефоне -->
+            <div>
+                <div class="form-field">
+                    <RadzenLabel Text="Название *" />
+                    <RadzenTextBox @bind-Value="@Equipment.Name"
+                                   Style="width: 100%;"
+                                   Placeholder="Введите название оборудования" />
+                    <RadzenRequiredValidator Component="Equipment.Name" Text="Название обязательно" />
+                </div>
+
+                <div class="form-field">
+                    <RadzenLabel Text="Инвентарный номер *" />
+                    <RadzenTextBox @bind-Value="@Equipment.InventoryNumber"
+                                   Style="width: 100%;"
+                                   Placeholder="Например: INV-001" />
+                    <RadzenRequiredValidator Component="Equipment.InventoryNumber" Text="Инв. номер обязателен" />
+                </div>
+
+                <div class="form-field">
+                    <RadzenLabel Text="Производитель" />
+                    <RadzenTextBox @bind-Value="@Equipment.Manufacturer"
+                                   Style="width: 100%;"
+                                   Placeholder="Производитель оборудования" />
+                </div>
+
+                <div class="form-field">
+                    <RadzenLabel Text="Модель" />
+                    <RadzenTextBox @bind-Value="@Equipment.Model"
+                                   Style="width: 100%;"
+                                   Placeholder="Модель оборудования" />
+                </div>
+            </div>
+
+            <!-- Правая колонка / вторая половина на телефоне -->
+            <div>
+                <div class="form-field">
+                    <RadzenLabel Text="Статус" />
+                    <RadzenDropDown @bind-Value="@Equipment.Status"
+                                    Data="@statuses"
+                                    Style="width: 100%;" />
+                </div>
+
+                <div class="form-field">
+                    <RadzenLabel Text="Местоположение" />
+                    <RadzenTextBox @bind-Value="@Equipment.Location"
+                                   Style="width: 100%;"
+                                   Placeholder="Цех, участок" />
+                </div>
+
+                <div class="form-field">
+                    <RadzenLabel Text="Дата следующего ТО" />
+                    <RadzenDatePicker @bind-Value="@Equipment.NextMaintenanceDate"
+                                      Style="width: 100%;"
+                                      ShowTime="false" />
+                </div>
+
+                <div class="form-field">
+                    <RadzenLabel Text="Серийный номер" />
+                    <RadzenTextBox @bind-Value="@Equipment.SerialNumber"
+                                   Style="width: 100%;"
+                                   Placeholder="Серийный номер" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Описание (на всю ширину) -->
+        <div class="form-field">
+            <RadzenLabel Text="Описание" />
+            <RadzenTextArea @bind-Value="@Equipment.Description"
+                            Style="width: 100%; min-height: 100px;"
+                            Placeholder="Описание оборудования" />
+        </div>
+
+        <!-- Кнопка -->
+        <div class="form-actions">
+            <RadzenButton Text="Сохранить"
+                          Icon="save"
+                          ButtonStyle="ButtonStyle.Primary"
+                          ButtonType="ButtonType.Submit"
+                          Style="width: 100%;" />
+        </div>
+    </RadzenTemplateForm>
+}
+
+<style>
+    .form-field {
+        margin-bottom: 16px;
+    }
+
+    /* На телефоне (по умолчанию) — одна колонка */
+    .form-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    /* На планшетах и ПК — две колонки */
+    @@media (min-width: 640px) {
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-actions .rz-button {
+            width: auto !important;
+            min-width: 120px;
+        }
+
+        .form-actions {
+            justify-content: flex-end;
+            display: flex;
+        }
+    }
+</style>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Equipment Equipment { get; set; } = new();
+    private bool IsAddMode => Id == 0;
+
+    private List<string> statuses = new() { "Работает", "Требует ремонта", "На ремонте", "Списан" };
+
+    protected override void OnInitialized()
+    {
+        if (IsAddMode)
+        {
+            Equipment = new Equipment
+            {
+                NextMaintenanceDate = DateTime.Now.AddMonths(3),
+                Status = "Работает"
+            };
+        }
+        else
+        {
+            LoadEquipment();
+        }
+    }
+
+    private void LoadEquipment()
+    {
+        var mockEquipment = new List<Equipment>
+        {
+            new Equipment { Id = 1, Name = "Компрессор", Manufacturer = "ABC Corp", Model = "Model X", Description = "Описание компрессора", SerialNumber = "SN-001", Location = "Цех 1", InventoryNumber = "INV-001", Status = "Работает", NextMaintenanceDate = DateTime.Now.AddMonths(1), IsSelected = false },
+            new Equipment { Id = 2, Name = "Насос", Manufacturer = "XYZ Inc", Model = "Model Y", Description = "Описание насоса", SerialNumber = "SN-002", Location = "Цех 2", InventoryNumber = "INV-002", Status = "Требует ремонта", NextMaintenanceDate = DateTime.Now.AddMonths(2), IsSelected = false },
+            new Equipment { Id = 3, Name = "Генератор", Manufacturer = "123 Ltd", Model = "Model Z", Description = "Описание генератора", SerialNumber = "SN-003", Location = "Цех 3", InventoryNumber = "INV-003", Status = "Работает", NextMaintenanceDate = DateTime.Now.AddMonths(3), IsSelected = false }
+        };
+
+        Equipment = mockEquipment.FirstOrDefault(e => e.Id == Id) ?? new Equipment();
+    }
+
+    private async Task OnSave()
+    {
+        if (IsAddMode)
+        {
+            await DialogService.Alert("Оборудование добавлено", "Успех");
+        }
+        else
+        {
+            await DialogService.Alert("Изменения сохранены", "Успех");
+        }
+
+        Navigation.NavigateTo("/equipments");
+    }
+}

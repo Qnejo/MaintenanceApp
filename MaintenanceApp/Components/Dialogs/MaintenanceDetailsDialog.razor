@@ -1,0 +1,356 @@
+﻿@using MaintenanceApp.Data.Models
+@inject DialogService DialogService
+@inject NavigationManager Navigation
+
+<div class="dialog-container">
+    <!-- Заголовок с иконкой -->
+    <div class="dialog-header">
+        <div class="header-icon">
+            <RadzenIcon Icon="event" Style="font-size: 28px; color: #1976d2;" />
+        </div>
+        <div class="header-text">
+            <div class="header-title">Плановое ТО</div>
+            <div class="header-subtitle">#@Maintenance.Id</div>
+        </div>
+    </div>
+
+    <!-- Информация -->
+    <div class="info-grid">
+        <!-- Оборудование -->
+        <div class="info-item">
+            <div class="info-label">Оборудование</div>
+            <div class="info-value">
+                <RadzenIcon Icon="precision_manufacturing" Style="font-size: 14px; margin-right: 4px; color: #1976d2;" />
+                @Maintenance.EquipmentName
+            </div>
+        </div>
+
+        <!-- Тип ТО -->
+        <div class="info-item">
+            <div class="info-label">Тип ТО</div>
+            <div class="info-value">
+                <span class="type-badge">@Maintenance.MaintenanceType</span>
+            </div>
+        </div>
+
+        <!-- Плановая дата -->
+        <div class="info-item">
+            <div class="info-label">Плановая дата</div>
+            <div class="info-value">
+                <RadzenIcon Icon="calendar_today" Style="font-size: 14px; margin-right: 4px; color: #666;" />
+                @Maintenance.PlannedDate.ToString("dd.MM.yyyy")
+            </div>
+        </div>
+
+        <!-- Статус -->
+        <div class="info-item">
+            <div class="info-label">Статус</div>
+            <div class="info-value">
+                @if (Maintenance.Status == "Запланировано")
+                {
+                    <span class="status-badge status-planned">
+                        <RadzenIcon Icon="schedule" Style="font-size: 12px; margin-right: 4px;" />
+                        @Maintenance.Status
+                    </span>
+                }
+                else if (Maintenance.Status == "Выполнено")
+                {
+                    <span class="status-badge status-completed">
+                        <RadzenIcon Icon="check_circle" Style="font-size: 12px; margin-right: 4px;" />
+                        @Maintenance.Status
+                    </span>
+                }
+                else if (Maintenance.Status == "Просрочено")
+                {
+                    <span class="status-badge status-overdue">
+                        <RadzenIcon Icon="warning" Style="font-size: 12px; margin-right: 4px;" />
+                        @Maintenance.Status
+                    </span>
+                }
+                else
+                {
+                    <span class="status-badge status-other">@Maintenance.Status</span>
+                }
+            </div>
+        </div>
+
+        <!-- Ответственный -->
+        <div class="info-item">
+            <div class="info-label">Ответственный</div>
+            <div class="info-value">
+                <RadzenIcon Icon="person" Style="font-size: 14px; margin-right: 4px; color: #666;" />
+                @Maintenance.Responsible
+            </div>
+        </div>
+
+        <!-- Описание -->
+        @if (!string.IsNullOrEmpty(Maintenance.Description))
+        {
+            <div class="info-item full-width">
+                <div class="info-label">Описание работ</div>
+                <div class="info-value description-text">@Maintenance.Description</div>
+            </div>
+        }
+    </div>
+
+    <!-- Дополнительная информация -->
+    <div class="additional-info">
+        <div class="additional-label">Дополнительно</div>
+        <div class="additional-row">
+            <span class="additional-key">Создано:</span>
+            <span class="additional-value">@Maintenance.CreatedAt.ToString("dd.MM.yyyy")</span>
+        </div>
+        @if (Maintenance.CompletedDate != null)
+        {
+            <div class="additional-row">
+                <span class="additional-key">Выполнено:</span>
+                <span class="additional-value">@Maintenance.CompletedDate?.ToString("dd.MM.yyyy")</span>
+            </div>
+        }
+    </div>
+
+    <!-- Кнопки действий -->
+    <div class="dialog-actions">
+        <RadzenButton Text="Удалить" Icon="delete" ButtonStyle="ButtonStyle.Danger"
+                      Click="@(() => DialogService.Close(null))" />
+        <RadzenButton Text="Редактировать" Icon="edit" ButtonStyle="ButtonStyle.Primary"
+                      Click="@EditSelected" />
+        @if (Maintenance.Status != "Выполнено")
+        {
+            <RadzenButton Text="Выполнено" Icon="check_circle" ButtonStyle="ButtonStyle.Success"
+                          Click="@(() => { DialogService.Close(null); CompleteRequested.InvokeAsync(Maintenance); })" />
+        }
+    </div>
+</div>
+
+<style>
+    /* Базовые стили */
+    .dialog-container {
+        padding: 20px;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Заголовок */
+    .dialog-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #e0e0e0;
+    }
+
+    .header-icon {
+        width: 48px;
+        height: 48px;
+        background: #e3f2fd;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .header-text {
+        flex: 1;
+    }
+
+    .header-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+
+    .header-subtitle {
+        font-size: 13px;
+        color: #666;
+        margin-top: 2px;
+    }
+
+    /* Информационная сетка (телефон - одна колонка) */
+    .info-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+        .info-item.full-width {
+            flex-direction: column;
+        }
+
+    .info-label {
+        font-size: 12px;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        min-width: 100px;
+    }
+
+    .info-value {
+        font-size: 14px;
+        font-weight: 500;
+        color: #333;
+        text-align: right;
+        flex: 1;
+        word-break: break-word;
+    }
+
+    .description-text {
+        background: #f5f5f5;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-weight: normal;
+        text-align: left;
+        margin-top: 4px;
+        line-height: 1.4;
+    }
+
+    /* Бейджи */
+    .type-badge {
+        background: #e3f2fd;
+        color: #1976d2;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 500;
+        display: inline-block;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .status-planned {
+        background: #e3f2fd;
+        color: #1976d2;
+    }
+
+    .status-completed {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+
+    .status-overdue {
+        background: #ffebee;
+        color: #d32f2f;
+    }
+
+    .status-other {
+        background: #f5f5f5;
+        color: #666;
+    }
+
+    /* Дополнительная информация */
+    .additional-info {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 24px;
+    }
+
+    .additional-label {
+        font-size: 11px;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+    }
+
+    .additional-row {
+        display: flex;
+        gap: 16px;
+        font-size: 13px;
+    }
+
+    .additional-key {
+        color: #666;
+    }
+
+    .additional-value {
+        color: #333;
+        font-weight: 500;
+    }
+
+    /* Кнопки (телефон - вертикально) */
+    .dialog-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding-top: 16px;
+        border-top: 1px solid #e0e0e0;
+    }
+
+        .dialog-actions .rz-button {
+            width: 100%;
+            justify-content: center;
+        }
+
+    /* Планшеты и ПК (ширина от 600px) */
+    @@media (min-width: 600px) {
+        .dialog-container {
+            min-width: 500px;
+            max-width: 600px;
+        }
+        /* Две колонки для информации */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px 20px;
+        }
+
+        .info-item {
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .info-value {
+            text-align: left;
+        }
+
+        .info-item.full-width {
+            grid-column: span 2;
+        }
+        /* Кнопки горизонтально */
+        .dialog-actions {
+            flex-direction: row;
+            justify-content: flex-end;
+        }
+
+            .dialog-actions .rz-button {
+                width: auto;
+                min-width: 120px;
+            }
+    }
+</style>
+
+@code {
+    [Parameter]
+    public MaintenancePlan Maintenance { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<MaintenancePlan> EditRequested { get; set; }
+
+    [Parameter]
+    public EventCallback<MaintenancePlan> CompleteRequested { get; set; }
+
+    private async Task EditSelected()
+    {
+        DialogService.Close();
+        Navigation.NavigateTo($"/maintenances/edit/{Maintenance.Id}");
+    }
+}

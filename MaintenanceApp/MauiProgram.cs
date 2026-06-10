@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using MaintenanceApp.Services;
+using Microsoft.Extensions.Logging;
 using Radzen;
 
 namespace MaintenanceApp
@@ -17,6 +18,7 @@ namespace MaintenanceApp
 
             builder.Services.AddMauiBlazorWebView();
             builder.Services.AddRadzenComponents();
+            builder.Services.AddSingleton<DeviceService>();
 
 #if DEBUG
             builder.Services.AddBlazorWebViewDeveloperTools();

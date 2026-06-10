@@ -1,136 +1,181 @@
-﻿@page "/equipment"
+﻿@page "/equipments"
 @using MaintenanceApp.Data.Models;
 @using System.Collections.ObjectModel;
 @using MaintenanceApp.Components.Dialogs;
 @inject DialogService DialogService
+@inject NavigationManager Navigation
+@inject Services.DeviceService DeviceService
 
-<!-- Страница для отображения списка оборудования, его статуса и плановых ТО-->
-<RadzenCard>
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-        <RadzenText Tag="Tag.H1" TextStyle="TextStyle.H6">Оборудование</RadzenText>
-    </div>
-
-    <div style="display: flex; gap: 20px; margin-bottom: 25px; flex-wrap: wrap;">
-        <!-- Всего оборудования -->
-        <RadzenCard Style="flex: 1; min-width: 150px; padding: 15px; text-align: center;">
-            <RadzenIcon Icon="precision_manufacturing" Style="font-size: 28px; color: #1976d2;" />
-            <div style="font-size: 28px; font-weight: bold; margin-top: 8px;">@TotalEquipment</div>
-            <div style="font-size: 12px; color: #666;">Всего оборудования</div>
-        </RadzenCard>
-
-        <!-- Работает -->
-        <RadzenCard Style="flex: 1; min-width: 150px; padding: 15px; text-align: center;">
-            <RadzenIcon Icon="check_circle" Style="font-size: 28px; color: #2e7d32;" />
-            <div style="font-size: 28px; font-weight: bold; margin-top: 8px;">@EquipmentWorking</div>
-            <div style="font-size: 12px; color: #666;">Работает</div>
-        </RadzenCard>
-
-        <!-- Требует ремонта -->
-        <RadzenCard Style="flex: 1; min-width: 150px; padding: 15px; text-align: center;">
-            <RadzenIcon Icon="build" Style="font-size: 28px; color: #ed6c02;" />
-            <div style="font-size: 28px; font-weight: bold; margin-top: 8px;">@EquipmentNeedsRepair</div>
-            <div style="font-size: 12px; color: #666;">Требует ремонта</div>
-        </RadzenCard>
-
-        <!-- Просрочено ТО -->
-        <RadzenCard Style="flex: 1; min-width: 150px; padding: 15px; text-align: center;">
-            <RadzenIcon Icon="warning" Style="font-size: 28px; color: #d32f2f;" />
-            <div style="font-size: 28px; font-weight: bold; margin-top: 8px;">@OverdueMaintenance</div>
-            <div style="font-size: 12px; color: #666;">Просрочено ТО</div>
-        </RadzenCard>
-    </div>
-
-    <!-- Кнопки для редактирования и удаления выбранного оборудования -->
-    <div style="margin-bottom: 15px; justify-content: space-between; display: flex;">
-
-        <div>
-            <RadzenButton Text="Добавить" Icon="add" ButtonStyle="ButtonStyle.Primary" />
+@if (DeviceService.IsMobile)
+{
+    <!-- МОБИЛЬНАЯ ВЕРСИЯ -->
+    <div style="padding: 16px;">
+        <!-- Заголовок -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <RadzenText Tag="Tag.H1" TextStyle="TextStyle.H4">Оборудование</RadzenText>
         </div>
 
-        <div style="gap: 10px; display: flex;">
+        <!-- Статистика -->
+        <div class="stats-container">
+            @foreach (var stat in stats)
+            {
+                <div class="stat-card-mobile">
+                    <RadzenIcon Icon="@stat.Icon" Style="@($"font-size: 24px; color: {stat.Color};")" />
+                    <div class="stat-value">@stat.Value</div>
+                    <div class="stat-label">@stat.Label</div>
+                </div>
+            }
+        </div>
+
+        <!-- Кнопки -->
+        <div class="actions-bar-mobile">
+            <RadzenButton Text="Добавить" Icon="add" ButtonStyle="ButtonStyle.Primary" 
+                          Click="@AddEquipment" Style="width: 100%;" />
             @if (!selectionMode)
             {
-                <RadzenButton Text="Выбрать несколько"
-                              Icon="check_box"
-                              ButtonStyle="ButtonStyle.Primary"
-                              Click="@(() => selectionMode = true)" />
+                <RadzenButton Text="Выбрать" Icon="check_box" ButtonStyle="ButtonStyle.Primary"
+                              Click="@(() => selectionMode = true)" Style="width: 100%;" />
             }
             else
             {
-                <RadzenButton Text="Отмена"
-                              Icon="close"
-                              ButtonStyle="ButtonStyle.Primary"
-                              Click="@CancelSelection" />
+                <RadzenButton Text="Отмена" Icon="close" ButtonStyle="ButtonStyle.Secondary"
+                              Click="@CancelSelection" Style="width: 100%;" />
             }
-
-
-            <RadzenButton Text="Удалить"
-                          Icon="delete"
-                          ButtonStyle="ButtonStyle.Danger"
+            <RadzenButton Text="Удалить" Icon="delete" ButtonStyle="ButtonStyle.Danger"
                           Disabled="!(selectionMode && equipment.Any(e => e.IsSelected))"
-                          Click="@DeleteSelected" />
+                          Click="@DeleteSelected" Style="width: 100%;" />
         </div>
 
-    </div>
-
-    <!-- Таблица с оборудованием -->
-    <RadzenDataGrid Data="@equipment" 
-                    TItem="Equipment"
-                    AllowPaging="true"
-                    PageSize="10"
-                    AllowSorting="true"
-                    AllowFiltering="true"
-                    AllowAlternatingRows="false"
-                    RowClick="@(args => OpenDetails(args.Data))"
-                    FilterText="Фильтр"
-                    AndOperatorText="И"
-                    OrOperatorText="ИЛИ"
-                    ApplyFilterText="Применить"
-                    ClearFilterText="Очистить"
-                    EqualsText="Равно"
-                    NotEqualsText="Не равно"
-                    ContainsText="Содержит"
-                    DoesNotContainText="Не содержит"
-                    StartsWithText="Начинается с"
-                    EndsWithText="Заканчивается на"
-                    LessThanText="Меньше"
-                    LessThanOrEqualsText="Меньше или равно"
-                    GreaterThanText="Больше"
-                    GreaterThanOrEqualsText="Больше или равно"
-                    IsNullText="Пусто"
-                    IsNotNullText="Не пусто">
-
-        <Columns>
-            @if (selectionMode)
+        <!-- Карточки -->
+        <div class="mobile-view">
+            @foreach (var item in equipment)
             {
-                <RadzenDataGridColumn Sortable="false" Filterable="false" TItem="Equipment" Width="60px">
-                    <Template Context="item">
-                        <div @onclick:stopPropagation="true" style="display: flex; justify-content: center;">
+                <div class="equipment-card" @onclick="() => OpenDetails(item)">
+                    @if (selectionMode)
+                    {
+                        <div class="card-checkbox" @onclick:stopPropagation="true">
                             <RadzenCheckBox @bind-Value="item.IsSelected"
                                             @bind-Value:event="oninput"
-                                            Style="transform: scale(1.3);" 
-                                            ValueChanged="@((bool value) => { item.IsSelected = value; OnSelectionChanged(); })" />
+                                            Style="transform: scale(1.3);"
+                                            ValueChanged="@((bool value) => { item.IsSelected = value; StateHasChanged(); })" />
                         </div>
-                    </Template>
-                </RadzenDataGridColumn>
+                    }
+                    <div class="card-content">
+                        <div class="card-title">@item.Name</div>
+                        <div class="card-info"><span class="info-label">Инв. №:</span> @item.InventoryNumber</div>
+                        <div class="card-info"><span class="info-label">Расположение:</span> @item.Location</div>
+                        <div class="card-status" style="color: @GetStatusColor(item.Status);">
+                            <span class="status-dot"></span> @item.Status
+                        </div>
+                    </div>
+                    <div class="card-date">
+                        <div class="date-label">След. ТО</div>
+                        <div class="date-day">@item.NextMaintenanceDate.ToString("dd.MM")</div>
+                    </div>
+                </div>
             }
-            <RadzenDataGridColumn TItem="Equipment" Property="Name" Title="Название" />
-            <RadzenDataGridColumn TItem="Equipment" Property="Location" Title="Расположение" />
-            <RadzenDataGridColumn TItem="Equipment" Property="InventoryNumber" Title="Инв. номер" />
-            <RadzenDataGridColumn TItem="Equipment" Property="Status" Title="Статус" />
-            <RadzenDataGridColumn TItem="Equipment" Property="NextMaintenanceDate" Title="Следующее ТО" FormatString="{0:dd.MM.yyyy}" />
-        </Columns>
-    </RadzenDataGrid>
+        </div>
+    </div>
+}
+else
+{
+    <!-- ПК ВЕРСИЯ -->
+    <RadzenCard Style="padding: 20px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <RadzenText Tag="Tag.H1" TextStyle="TextStyle.H6">Оборудование</RadzenText>
+        </div>
 
-</RadzenCard>
+        <!-- Статистика -->
+        <div class="stats-container">
+            <RadzenCard class="stat-card">
+                <RadzenIcon Icon="precision_manufacturing" Style="font-size: 24px; color: #1976d2;" />
+                <div class="stat-value">@TotalEquipment</div>
+                <div class="stat-label">Всего</div>
+            </RadzenCard>
+            <RadzenCard class="stat-card">
+                <RadzenIcon Icon="check_circle" Style="font-size: 24px; color: #2e7d32;" />
+                <div class="stat-value">@EquipmentWorking</div>
+                <div class="stat-label">Работает</div>
+            </RadzenCard>
+            <RadzenCard class="stat-card">
+                <RadzenIcon Icon="build" Style="font-size: 24px; color: #ed6c02;" />
+                <div class="stat-value">@EquipmentNeedsRepair</div>
+                <div class="stat-label">В ремонте</div>
+            </RadzenCard>
+            <RadzenCard class="stat-card">
+                <RadzenIcon Icon="warning" Style="font-size: 24px; color: #d32f2f;" />
+                <div class="stat-value">@OverdueMaintenance</div>
+                <div class="stat-label">Просрочено</div>
+            </RadzenCard>
+        </div>
 
-<style>
-    .rz-data-grid .rz-grid-table tbody tr:hover {
-        background-color: #e3f2fd !important;
-        cursor: pointer;
-        transition: background-color 0.2s ease;
-    }
-</style>
+        <!-- Кнопки -->
+        <div class="actions-bar">
+            <div class="actions-left">
+                <RadzenButton Text="Добавить" Icon="add" ButtonStyle="ButtonStyle.Primary" Click="@AddEquipment" />
+            </div>
+            <div class="actions-right">
+                @if (!selectionMode)
+                {
+                    <RadzenButton Text="Выбрать" Icon="check_box" ButtonStyle="ButtonStyle.Primary"
+                                  Click="@(() => selectionMode = true)" />
+                }
+                else
+                {
+                    <RadzenButton Text="Отмена" Icon="close" ButtonStyle="ButtonStyle.Primary"
+                                  Click="@CancelSelection" />
+                }
+                <RadzenButton Text="Удалить" Icon="delete" ButtonStyle="ButtonStyle.Danger"
+                              Disabled="!(selectionMode && equipment.Any(e => e.IsSelected))"
+                              Click="@DeleteSelected" />
+            </div>
+        </div>
+
+        <!-- Таблица -->
+        <div class="desktop-view">
+            <RadzenDataGrid Data="@equipment" TItem="Equipment"
+                            AllowPaging="true" PageSize="10"
+                            AllowSorting="true" AllowFiltering="true" AllowAlternatingRows="false"
+                            RowClick="@(args => OpenDetails(args.Data))"
+                            RowRender="@(args => args.Attributes.Add("style", "cursor: pointer;"))"
+                            FilterText="Фильтр" AndOperatorText="И" OrOperatorText="ИЛИ"
+                            ApplyFilterText="Применить" ClearFilterText="Очистить"
+                            EqualsText="Равно" NotEqualsText="Не равно"
+                            ContainsText="Содержит" DoesNotContainText="Не содержит"
+                            StartsWithText="Начинается с" EndsWithText="Заканчивается на"
+                            LessThanText="Меньше" LessThanOrEqualsText="Меньше или равно"
+                            GreaterThanText="Больше" GreaterThanOrEqualsText="Больше или равно"
+                            IsNullText="Пусто" IsNotNullText="Не пусто">
+                <Columns>
+                    @if (selectionMode)
+                    {
+                        <RadzenDataGridColumn Sortable="false" Filterable="false" Width="60px">
+                            <Template Context="item">
+                                <div @onclick:stopPropagation="true" style="display: flex; justify-content: center;">
+                                    <RadzenCheckBox @bind-Value="item.IsSelected" @bind-Value:event="oninput"
+                                                    ValueChanged="@((bool value) => { item.IsSelected = value; StateHasChanged(); })" />
+                                </div>
+                            </Template>
+                        </RadzenDataGridColumn>
+                    }
+                    <RadzenDataGridColumn Property="Name" Title="Название" />
+                    <RadzenDataGridColumn Property="Location" Title="Расположение" />
+                    <RadzenDataGridColumn Property="InventoryNumber" Title="Инв. номер" />
+                    <RadzenDataGridColumn Property="Status" Title="Статус" />
+                    <RadzenDataGridColumn Property="NextMaintenanceDate" Title="Следующее ТО" FormatString="{0:dd.MM.yyyy}" />
+                </Columns>
+            </RadzenDataGrid>
+        </div>
+    </RadzenCard>
+    <style>
+        .rz-data-grid .rz-grid-table tbody tr:hover {
+            background-color: #e3f2fd !important;
+            transition: background-color 0.2s ease;
+        }
+    </style>
+}
+
+<link rel="stylesheet" href="css/equipment.css" />
 
 @code {
     private bool selectionMode = false;
@@ -142,52 +187,54 @@
         new Equipment { Id = 3, Name = "Генератор", Manufacturer = "123 Ltd", Model = "Model Z", Description = "Описание генератора", SerialNumber = "SN-003", Location = "Цех 3", InventoryNumber = "INV-003", Status = "Работает", NextMaintenanceDate = DateTime.Now.AddMonths(3), IsSelected = false }
     };
 
-    // Методы для получения статистики по оборудованию
     private int TotalEquipment => equipment.Count;
     private int EquipmentWorking => equipment.Count(e => e.Status == "Работает");
     private int EquipmentNeedsRepair => equipment.Count(e => e.Status == "Требует ремонта");
     private int OverdueMaintenance => equipment.Count(e => e.NextMaintenanceDate < DateTime.Now);
 
-    private void OnSelectionChanged()
+    private List<StatItem> stats => new()
     {
-        StateHasChanged();
+        new() { Icon = "precision_manufacturing", Color = "#1976d2", Value = TotalEquipment, Label = "Всего" },
+        new() { Icon = "check_circle", Color = "#2e7d32", Value = EquipmentWorking, Label = "Работает" },
+        new() { Icon = "build", Color = "#ed6c02", Value = EquipmentNeedsRepair, Label = "В ремонте" },
+        new() { Icon = "warning", Color = "#d32f2f", Value = OverdueMaintenance, Label = "Просрочено" }
+    };
+
+    private class StatItem
+    {
+        public string Icon { get; set; } = "";
+        public string Color { get; set; } = "";
+        public int Value { get; set; }
+        public string Label { get; set; } = "";
     }
 
-    // Метод для отмены режима выбора
+    private string GetStatusColor(string status) => status switch
+    {
+        "Работает" => "#2e7d32",
+        "Требует ремонта" => "#ed6c02",
+        _ => "#d32f2f"
+    };
+
     private void CancelSelection()
     {
         selectionMode = false;
-        foreach (var e in equipment)
-        {
-            e.IsSelected = false;
-        }
+        foreach (var e in equipment) e.IsSelected = false;
         StateHasChanged();
     }
 
-    // Метод для удаления выбранного оборудования
     private async Task DeleteSelected()
     {
-        var selectedEquipment = equipment.Where(e => e.IsSelected).ToList();
-
-        if (selectedEquipment.Count == 0)
-            return;
-
-        var confirm = await DialogService.Confirm(
-            $"Вы уверены, что хотите удалить {selectedEquipment.Count} выбранных элементов?",
-            "Подтверждение удаления",
+        var selected = equipment.Where(e => e.IsSelected).ToList();
+        if (selected.Count == 0) return;
+        var confirm = await DialogService.Confirm($"Удалить {selected.Count} элементов?", "Подтверждение",
             new ConfirmOptions { OkButtonText = "Да", CancelButtonText = "Нет" });
-
         if (confirm == true)
         {
-            foreach (var eq in selectedEquipment)
-            {
-                equipment.Remove(eq);
-            }
+            foreach (var e in selected) equipment.Remove(e);
             StateHasChanged();
         }
     }
 
-    // Метод для просмотра выбранного оборудования (показывает диалог с детальной информацией)
     private async Task OpenDetails(Equipment equipment)
     {
         await DialogService.OpenAsync<EquipmentDetailsDialog>(
@@ -197,4 +244,5 @@
         );
     }
 
+    private void AddEquipment() => Navigation.NavigateTo("/equipments/add");
 }
