@@ -1,0 +1,303 @@
+﻿@using MaintenanceApp.Data.Models
+@inject DialogService DialogService
+
+<div class="dialog-container">
+    <!-- Заголовок -->
+    <div class="dialog-header">
+        <div class="header-icon">
+            <RadzenIcon Icon="@GetReportIcon(Report.Type)" Style=@("font-size: 28px; color: @GetReportColor(Report.Type);") />
+        </div>
+        <div class="header-text">
+            <div class="header-title">@Report.Name</div>
+            <div class="header-subtitle">@Report.Type</div>
+        </div>
+    </div>
+
+    <!-- Информация -->
+    <div class="info-grid">
+        <div class="info-item">
+            <div class="info-label">Дата создания</div>
+            <div class="info-value">
+                <RadzenIcon Icon="event" Style="font-size: 14px; margin-right: 4px; color: #666;" />
+                @Report.GeneratedAt.ToString("dd.MM.yyyy HH:mm")
+            </div>
+        </div>
+
+        <div class="info-item">
+            <div class="info-label">Автор</div>
+            <div class="info-value">
+                <RadzenIcon Icon="person" Style="font-size: 14px; margin-right: 4px; color: #666;" />
+                @Report.GeneratedBy
+            </div>
+        </div>
+
+        <div class="info-item">
+            <div class="info-label">Имя файла</div>
+            <div class="info-value mono">@Report.FileName</div>
+        </div>
+
+        <div class="info-item">
+            <div class="info-label">Размер</div>
+            <div class="info-value">@GetFileSize()</div>
+        </div>
+    </div>
+
+    <!-- Дополнительная информация -->
+    <div class="additional-info">
+        <div class="additional-label">Параметры отчёта</div>
+        <div class="additional-row">
+            <span class="additional-key">Период:</span>
+            <span class="additional-value">@GetPeriodText()</span>
+        </div>
+        <div class="additional-row">
+            <span class="additional-key">Сформирован:</span>
+            <span class="additional-value">@Report.GeneratedAt.ToString("dd.MM.yyyy HH:mm")</span>
+        </div>
+    </div>
+
+    <!-- Кнопки действий -->
+    <div class="dialog-actions">
+        <RadzenButton Text="Скачать" Icon="download" ButtonStyle="ButtonStyle.Primary"
+                      Click="@(() => DownloadRequested.InvokeAsync(Report))" />
+        <RadzenButton Text="Печать" Icon="print" ButtonStyle="ButtonStyle.Primary"
+                      Click="@(() => PrintRequested.InvokeAsync(Report))" />
+        <RadzenButton Text="Удалить" Icon="delete" ButtonStyle="ButtonStyle.Danger"
+                      Click="@(() => DeleteRequested.InvokeAsync(Report))" />
+    </div>
+</div>
+
+<style>
+    .dialog-container {
+        padding: 20px;
+        max-width: 100%;
+        overflow-x: hidden;
+        box-sizing: border-box;
+    }
+
+    /* Заголовок */
+    .dialog-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #e0e0e0;
+    }
+
+    .header-icon {
+        width: 52px;
+        height: 52px;
+        background: #e3f2fd;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .header-text {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .header-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1a1a1a;
+        word-break: break-word;
+    }
+
+    .header-subtitle {
+        font-size: 13px;
+        color: #666;
+        margin-top: 2px;
+    }
+
+    /* Информационная сетка */
+    .info-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .info-label {
+        font-size: 12px;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        min-width: 100px;
+    }
+
+    .info-value {
+        font-size: 14px;
+        font-weight: 500;
+        color: #333;
+        text-align: right;
+        flex: 1;
+        word-break: break-word;
+    }
+
+    .mono {
+        font-family: monospace;
+        font-size: 13px;
+    }
+
+    /* Дополнительная информация */
+    .additional-info {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin-bottom: 24px;
+    }
+
+    .additional-label {
+        font-size: 11px;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 8px;
+    }
+
+    .additional-row {
+        display: flex;
+        gap: 16px;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .additional-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .additional-key {
+        color: #666;
+        min-width: 80px;
+    }
+
+    .additional-value {
+        color: #333;
+        font-weight: 500;
+    }
+
+    /* Кнопки */
+    .dialog-actions {
+        display: flex;
+        gap: 10px;
+        padding-top: 16px;
+        border-top: 1px solid #e0e0e0;
+        flex-wrap: wrap;
+    }
+
+    .dialog-actions .rz-button {
+        flex: 1;
+    }
+
+    /* Планшеты и ПК */
+    @@media (min-width: 600px) {
+        .dialog-container {
+            min-width: 450px;
+            max-width: 550px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px 20px;
+        }
+
+        .info-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .info-value {
+            text-align: left;
+        }
+
+        .dialog-actions {
+            justify-content: flex-end;
+        }
+
+        .dialog-actions .rz-button {
+            flex: none;
+            min-width: 100px;
+        }
+    }
+
+    /* Телефон */
+    @@media (max-width: 480px) {
+        .dialog-container {
+            padding: 16px;
+        }
+
+        .dialog-actions {
+            flex-direction: column;
+        }
+
+        .dialog-actions .rz-button {
+            width: 100%;
+        }
+    }
+</style>
+
+@code {
+    [Parameter]
+    public Report Report { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<Report> DownloadRequested { get; set; }
+
+    [Parameter]
+    public EventCallback<Report> PrintRequested { get; set; }
+
+    [Parameter]
+    public EventCallback<Report> DeleteRequested { get; set; }
+
+    private string GetReportIcon(string type) => type switch
+    {
+        "Оборудование" => "precision_manufacturing",
+        "ТО" => "event",
+        "Ремонты" => "build",
+        "Финансы" => "account_balance",
+        _ => "description"
+    };
+
+    private string GetReportColor(string type) => type switch
+    {
+        "Оборудование" => "#1976d2",
+        "ТО" => "#2e7d32",
+        "Ремонты" => "#ed6c02",
+        "Финансы" => "#9c27b0",
+        _ => "#666"
+    };
+
+    private string GetFileSize()
+    {
+        if (Report.Data == null || Report.Data.Length == 0)
+            return "—";
+        
+        var size = Report.Data.Length;
+        return size switch
+        {
+            < 1024 => $"{size} B",
+            < 1024 * 1024 => $"{size / 1024} KB",
+            _ => $"{size / 1024 / 1024} MB"
+        };
+    }
+
+    private string GetPeriodText()
+    {
+        // Здесь можно добавить логику определения периода из отчёта
+        return Report.GeneratedAt.ToString("MMMM yyyy");
+    }
+}

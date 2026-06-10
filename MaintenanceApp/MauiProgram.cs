@@ -19,6 +19,7 @@ namespace MaintenanceApp
             builder.Services.AddMauiBlazorWebView();
             builder.Services.AddRadzenComponents();
             builder.Services.AddSingleton<DeviceService>();
+            builder.Services.AddSingleton<QrService>();
 
 #if DEBUG
             builder.Services.AddBlazorWebViewDeveloperTools();

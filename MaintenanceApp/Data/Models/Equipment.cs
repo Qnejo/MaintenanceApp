@@ -21,6 +21,11 @@ namespace MaintenanceApp.Data.Models
         public decimal PurchaseCost { get; set; }          // Стоимость покупки
         public bool IsSelected { get; set; }
         public string DisplayName => $"{Name} ({Model}) - {Location}";
+
+        // QR-код для оборудования
+        public string QrCode { get; set; } = string.Empty;      // Уникальный идентификатор для QR
+        public string QrToken { get; set; } = string.Empty;     // Токен для защиты (опционально)
+        public DateTime? QrGeneratedAt { get; set; }            // Дата генерации QR
     }
 
 }

@@ -31,6 +31,8 @@
         <div class="actions-bar-mobile">
             <RadzenButton Text="Добавить" Icon="add" ButtonStyle="ButtonStyle.Primary" 
                           Click="@AddEquipment" Style="width: 100%;" />
+            <RadzenButton Text="Сканировать QR" Icon="qr_code_scanner" ButtonStyle="ButtonStyle.Secondary"
+                          Click="@StartScanning" />
             @if (!selectionMode)
             {
                 <RadzenButton Text="Выбрать" Icon="check_box" ButtonStyle="ButtonStyle.Primary"
@@ -240,9 +242,18 @@ else
         await DialogService.OpenAsync<EquipmentDetailsDialog>(
             $"Оборудование #{equipment.Id}",
             new Dictionary<string, object?> { { "Equipment", equipment } },
-            new DialogOptions { Width = "500px", Height = "auto" }
+            new DialogOptions { Width = DeviceService.IsMobile ? "500px" : "800px", Height = "auto" }
         );
     }
 
     private void AddEquipment() => Navigation.NavigateTo("/equipments/add");
+
+    private async Task StartScanning()
+    {
+        // Для MAUI можно использовать камеру
+#if ANDROID || IOS
+    var result = await MediaPicker.CapturePhotoAsync();
+    // ... обработка QR из фото или прямой сканер
+#endif
+    }
 }

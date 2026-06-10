@@ -6,7 +6,22 @@ namespace MaintenanceApp.Services
 {
     public class DeviceService
     {
-        public bool IsMobile { get; set; }
+        private bool _isMobile;
+
+        public bool IsMobile
+        {
+            get => _isMobile;
+            private set
+            {
+                if (_isMobile != value)
+                {
+                    _isMobile = value;
+                    OnMobileChanged?.Invoke();
+                }
+            }
+        }
+
+        public event Action? OnMobileChanged;
 
         public void SetMobile(bool isMobile)
         {

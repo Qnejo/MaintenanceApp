@@ -1,6 +1,8 @@
 ﻿@using MaintenanceApp.Data.Models
 @inject DialogService DialogService
 @inject NavigationManager Navigation
+@inject Services.QrService QrService
+@inject Services.DeviceService DeviceService
 
 <div class="dialog-container">
     <!-- Заголовок -->
@@ -14,86 +16,85 @@
         </div>
     </div>
 
-    <!-- Информация (одна колонка на телефоне) -->
-    <div class="info-grid">
-        <!-- Производитель -->
-        <div class="info-item">
-            <div class="info-label">Производитель</div>
-            <div class="info-value">@Equipment.Manufacturer</div>
-        </div>
-
-        <!-- Модель -->
-        <div class="info-item">
-            <div class="info-label">Модель</div>
-            <div class="info-value">@Equipment.Model</div>
-        </div>
-
-        <!-- Серийный номер -->
-        <div class="info-item">
-            <div class="info-label">Серийный номер</div>
-            <div class="info-value mono">@Equipment.SerialNumber</div>
-        </div>
-
-        <!-- Местоположение -->
-        <div class="info-item">
-            <div class="info-label">Местоположение</div>
-            <div class="info-value">
-                <RadzenIcon Icon="location_on" Style="font-size: 14px; vertical-align: middle; margin-right: 4px; color: #666;" />
-                @Equipment.Location
+    <!-- Основной контент: информация + QR код -->
+    <div class="dialog-content">
+        <!-- Левая часть: информация -->
+        <div class="info-section">
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Производитель</div>
+                    <div class="info-value">@Equipment.Manufacturer</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Модель</div>
+                    <div class="info-value">@Equipment.Model</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Серийный номер</div>
+                    <div class="info-value mono">@Equipment.SerialNumber</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Местоположение</div>
+                    <div class="info-value">@Equipment.Location</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Статус</div>
+                    <div class="info-value">
+                        @if (Equipment.Status == "Работает")
+                        {
+                            <span class="status-badge status-success">
+                                <RadzenIcon Icon="check_circle" Style="font-size: 12px; margin-right: 4px;" />
+                                @Equipment.Status
+                            </span>
+                        }
+                        else if (Equipment.Status == "Требует ремонта")
+                        {
+                            <span class="status-badge status-warning">
+                                <RadzenIcon Icon="build" Style="font-size: 12px; margin-right: 4px;" />
+                                @Equipment.Status
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="status-badge status-danger">
+                                <RadzenIcon Icon="warning" Style="font-size: 12px; margin-right: 4px;" />
+                                @Equipment.Status
+                            </span>
+                        }
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Следующее ТО</div>
+                    <div class="info-value">@Equipment.NextMaintenanceDate.ToString("dd.MM.yyyy")</div>
+                </div>
             </div>
+
+            <!-- Описание -->
+            @if (!string.IsNullOrEmpty(Equipment.Description))
+            {
+                <div class="description-block">
+                    <div class="description-label">Описание</div>
+                    <div class="description-text">@Equipment.Description</div>
+                </div>
+            }
         </div>
 
-        <!-- Статус -->
-        <div class="info-item">
-            <div class="info-label">Статус</div>
-            <div class="info-value">
-                @if (Equipment.Status == "Работает")
-                {
-                    <span class="status-badge status-success">
-                        <RadzenIcon Icon="check_circle" Style="font-size: 12px; margin-right: 4px;" />
-                        @Equipment.Status
-                    </span>
-                }
-                else if (Equipment.Status == "Требует ремонта")
-                {
-                    <span class="status-badge status-warning">
-                        <RadzenIcon Icon="build" Style="font-size: 12px; margin-right: 4px;" />
-                        @Equipment.Status
-                    </span>
-                }
-                else
-                {
-                    <span class="status-badge status-danger">
-                        <RadzenIcon Icon="warning" Style="font-size: 12px; margin-right: 4px;" />
-                        @Equipment.Status
-                    </span>
-                }
+        <!-- Правая часть: QR-код -->
+        @if (!string.IsNullOrEmpty(qrCodeImage))
+        {
+            <div class="qr-section">
+                <div class="qr-wrapper">
+                    <img src="data:image/png;base64,@qrCodeImage" class="qr-image" />
+                </div>
+                <div class="qr-label">QR-код оборудования</div>
             </div>
-        </div>
-
-        <!-- Следующее ТО -->
-        <div class="info-item">
-            <div class="info-label">Следующее ТО</div>
-            <div class="info-value">
-                <RadzenIcon Icon="event" Style="font-size: 14px; vertical-align: middle; margin-right: 4px; color: #666;" />
-                @Equipment.NextMaintenanceDate.ToString("dd.MM.yyyy")
-            </div>
-        </div>
+        }
     </div>
-
-    <!-- Описание -->
-    @if (!string.IsNullOrEmpty(Equipment.Description))
-    {
-        <div class="description-block">
-            <div class="description-label">Описание</div>
-            <div class="description-text">@Equipment.Description</div>
-        </div>
-    }
 
     <!-- Кнопка -->
     <div class="dialog-actions">
         <RadzenButton Text="Редактировать" Icon="edit" ButtonStyle="ButtonStyle.Primary"
-                      Click="@EditSelected" Style="width: 100%;" />
+                      Click="@EditSelected" />
     </div>
 </div>
 
@@ -101,6 +102,7 @@
     .dialog-container {
         padding: 20px;
         max-width: 100%;
+        box-sizing: border-box;
     }
 
     /* Заголовок */
@@ -121,6 +123,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
     }
 
     .header-text {
@@ -137,6 +140,47 @@
     .header-subtitle {
         font-size: 13px;
         color: #666;
+    }
+
+    /* Основной контент - две колонки */
+    .dialog-content {
+        display: flex;
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+
+    .info-section {
+        flex: 2;
+    }
+
+    .qr-section {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 16px;
+        padding: 16px;
+    }
+
+    .qr-wrapper {
+        background: white;
+        padding: 12px;
+        border-radius: 16px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .qr-image {
+        width: 200px;
+        height: 200px;
+        display: block;
+    }
+
+    .qr-label {
+        margin-top: 12px;
+        font-size: 12px;
+        color: #666;
+        text-align: center;
     }
 
     /* Информационная сетка */
@@ -207,7 +251,6 @@
         background: #f5f5f5;
         border-radius: 12px;
         padding: 14px;
-        margin-bottom: 24px;
     }
 
     .description-label {
@@ -227,45 +270,57 @@
     /* Кнопка */
     .dialog-actions {
         display: flex;
-        justify-content: stretch;
-        padding-top: 8px;
+        justify-content: flex-end;
+        padding-top: 16px;
+        border-top: 1px solid #e0e0e0;
     }
 
-    /* Для планшетов и выше — две колонки */
-    @@media (min-width: 600px) {
-        .dialog-container {
-            min-width: 450px;
-            max-width: 550px;
+    /* Телефон - одна колонка */
+    @@media (max-width: 768px) {
+        .dialog-content {
+            flex-direction: column;
         }
 
-        .info-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
+        .qr-section {
+            order: -1;
+            margin-bottom: 16px;
         }
 
         .info-item {
             flex-direction: column;
-            gap: 4px;
+        }
+
+        .info-label {
+            min-width: auto;
         }
 
         .info-value {
             text-align: left;
         }
 
-        .dialog-actions {
-            justify-content: flex-end;
+        .qr-image {
+            width: 120px;
+            height: 120px;
         }
-
-            .dialog-actions .rz-button {
-                width: auto !important;
-            }
     }
 </style>
 
 @code {
     [Parameter]
     public Equipment Equipment { get; set; } = new();
+
+    private string qrCodeImage = "";
+
+    protected override void OnInitialized()
+    {
+        GenerateQr();
+    }
+
+    private void GenerateQr()
+    {
+        var url = QrService.GenerateEquipmentUrl(Equipment.Id, Equipment.QrToken);
+        qrCodeImage = QrService.GenerateQrCodeBase64(url);
+    }
 
     private async Task EditSelected()
     {

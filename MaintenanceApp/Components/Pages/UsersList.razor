@@ -1,0 +1,322 @@
+﻿@page "/users"
+@using MaintenanceApp.Data.Models
+@using System.Collections.ObjectModel
+@inject DialogService DialogService
+@inject NavigationManager Navigation
+@inject Services.DeviceService DeviceService
+
+@if (DeviceService.IsMobile)
+{
+    <!-- МОБИЛЬНАЯ ВЕРСИЯ -->
+    <div style="padding: 16px;">
+        <!-- Заголовок -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <RadzenText Tag="Tag.H1" TextStyle="TextStyle.H6">Пользователи</RadzenText>
+        </div>
+
+        <!-- Кнопка добавления -->
+        <RadzenButton Text="Добавить пользователя" Icon="add" ButtonStyle="ButtonStyle.Primary"
+                      Click="@AddUser" Style="width: 100%; margin-bottom: 20px;" />
+
+        <!-- Карточки пользователей -->
+        <div class="users-list">
+            @foreach (var user in filteredUsers)
+            {
+                <div class="user-card" @onclick="() => OpenDetails(user)">
+                    <div class="card-avatar">
+                        <RadzenIcon Icon="account_circle" Style="font-size: 40px; color: #1976d2;" />
+                    </div>
+                    <div class="card-content">
+                        <div class="card-title">@user.FullName</div>
+                        <div class="card-info">
+                            <RadzenIcon Icon="email" Style="font-size: 12px; margin-right: 4px; color: #888;" />
+                            @user.Email
+                        </div>
+                        <div class="card-info">
+                            <RadzenIcon Icon="work" Style="font-size: 12px; margin-right: 4px; color: #888;" />
+                            @user.Role
+                        </div>
+                        <div class="card-status @(user.IsActive ? "status-active" : "status-inactive")">
+                            @(user.IsActive ? "Активен" : "Заблокирован")
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (!filteredUsers.Any())
+            {
+                <div class="empty-state">
+                    <RadzenIcon Icon="people" Style="font-size: 48px; color: #ccc;" />
+                    <div style="margin-top: 12px;">Нет пользователей</div>
+                    <RadzenButton Text="Добавить пользователя" Icon="add" ButtonStyle="ButtonStyle.Primary"
+                                  Click="@AddUser" Style="margin-top: 16px;" />
+                </div>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <!-- ПК ВЕРСИЯ -->
+    <RadzenCard Style="padding: 20px;">
+        <!-- Заголовок -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <RadzenText Tag="Tag.H1" TextStyle="TextStyle.H6">Пользователи</RadzenText>
+            <RadzenButton Text="Добавить пользователя" Icon="add" ButtonStyle="ButtonStyle.Primary"
+                          Click="@AddUser" />
+        </div>
+
+        <!-- Фильтры -->
+        <div style="display: flex; gap: 15px; margin-bottom: 25px; flex-wrap: wrap;">
+            <RadzenTextBox @bind-Value="@searchTerm"
+                           Placeholder="Поиск по имени или email"
+                           Style="width: 250px;" />
+            <RadzenDropDown @bind-Value="@selectedRole"
+                            Data="@roles"
+                            Placeholder="Все роли"
+                            Style="width: 150px;" />
+            <RadzenDropDown @bind-Value="@selectedStatus"
+                            Data="@statuses"
+                            Placeholder="Все статусы"
+                            Style="width: 150px;" />
+            <RadzenButton Text="Поиск" Icon="search" ButtonStyle="ButtonStyle.Primary"
+                          Click="@ApplyFilters" />
+            <RadzenButton Text="Сбросить" Icon="refresh" ButtonStyle="ButtonStyle.Secondary"
+                          Click="@ResetFilters" />
+        </div>
+
+        <!-- Таблица пользователей -->
+        <RadzenDataGrid Data="@filteredUsers"
+                        TItem="User"
+                        AllowPaging="true"
+                        PageSize="10"
+                        AllowSorting="true"
+                        AllowFiltering="true"
+                        AllowAlternatingRows="false"
+                        RowClick="@(args => OpenDetails(args.Data))"
+                        FilterText="Фильтр"
+                        AndOperatorText="И"
+                        OrOperatorText="ИЛИ"
+                        ApplyFilterText="Применить"
+                        ClearFilterText="Очистить"
+                        EqualsText="Равно"
+                        NotEqualsText="Не равно"
+                        ContainsText="Содержит"
+                        DoesNotContainText="Не содержит"
+                        StartsWithText="Начинается с"
+                        EndsWithText="Заканчивается на"
+                        LessThanText="Меньше"
+                        LessThanOrEqualsText="Меньше или равно"
+                        GreaterThanText="Больше"
+                        GreaterThanOrEqualsText="Больше или равно"
+                        IsNullText="Пусто"
+                        IsNotNullText="Не пусто">
+
+            <Columns>
+                <RadzenDataGridColumn TItem="User" Property="FullName" Title="ФИО" />
+                <RadzenDataGridColumn TItem="User" Property="Email" Title="Email" />
+                <RadzenDataGridColumn TItem="User" Property="Role" Title="Роль" />
+                <RadzenDataGridColumn TItem="User" Property="Department" Title="Отдел" />
+                <RadzenDataGridColumn TItem="User" Property="Phone" Title="Телефон" />
+                <RadzenDataGridColumn TItem="User" Property="IsActive" Title="Статус">
+                    <Template Context="data">
+                        @if (data.IsActive)
+                        {
+                            <RadzenBadge BadgeStyle="BadgeStyle.Success">Активен</RadzenBadge>
+                        }
+                        else
+                        {
+                            <RadzenBadge BadgeStyle="BadgeStyle.Danger">Заблокирован</RadzenBadge>
+                        }
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+        </RadzenDataGrid>
+    </RadzenCard>
+}
+
+<style>
+    /* Мобильные карточки */
+    .users-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .user-card {
+        background: white;
+        border-radius: 16px;
+        padding: 14px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 1px solid #eef2f6;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        position: relative;
+    }
+
+        .user-card:active {
+            background: #f8f9fa;
+            transform: scale(0.99);
+        }
+
+        .user-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 12px;
+            bottom: 12px;
+            width: 3px;
+            background: #1976d2;
+            border-radius: 0 3px 3px 0;
+        }
+
+    .card-avatar {
+        width: 50px;
+        height: 50px;
+        background: #e3f2fd;
+        border-radius: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .card-content {
+        flex: 1;
+    }
+
+    .card-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin-bottom: 6px;
+    }
+
+    .card-info {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .card-status {
+        font-size: 11px;
+        font-weight: 500;
+        margin-top: 6px;
+        padding: 2px 8px;
+        border-radius: 12px;
+        display: inline-block;
+    }
+
+    .status-active {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+
+    .status-inactive {
+        background: #ffebee;
+        color: #d32f2f;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #999;
+    }
+
+    /* Таблица */
+    .rz-data-grid .rz-grid-table tbody tr {
+        cursor: pointer;
+    }
+
+        .rz-data-grid .rz-grid-table tbody tr:hover {
+            background-color: #e3f2fd !important;
+            transition: background-color 0.2s ease;
+        }
+</style>
+
+@code {
+    private string searchTerm = "";
+    private string selectedRole = "Все";
+    private string selectedStatus = "Все";
+
+    private List<string> roles = new() { "Все", "Администратор", "Инженер", "Мастер", "Оператор" };
+    private List<string> statuses = new() { "Все", "Активен", "Заблокирован" };
+
+    private ObservableCollection<User> users = new()
+    {
+        new User { Id = 1, Username = "ivanov", Email = "ivanov@example.com", FullName = "Иванов Иван Иванович", Role = "Администратор", Department = "ИТ", Phone = "+7 (999) 123-45-67", IsActive = true, CreatedAt = DateTime.Now.AddMonths(-6) },
+        new User { Id = 2, Username = "petrov", Email = "petrov@example.com", FullName = "Петров Петр Петрович", Role = "Инженер", Department = "Цех 1", Phone = "+7 (999) 234-56-78", IsActive = true, CreatedAt = DateTime.Now.AddMonths(-3) },
+        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
+        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
+        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
+        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
+        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
+        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
+        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
+        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
+        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
+        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
+        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
+        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
+        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
+        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
+        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) }
+    };
+
+    private List<User> filteredUsers = new();
+
+    protected override void OnInitialized()
+    {
+        filteredUsers = users.ToList();
+    }
+
+    private void ApplyFilters()
+    {
+        var query = users.AsEnumerable();
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            query = query.Where(u => u.FullName.Contains(searchTerm, StringComparison.OrdinalIgnoreCase) ||
+                                     u.Email.Contains(searchTerm, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (selectedRole != "Все")
+        {
+            query = query.Where(u => u.Role == selectedRole);
+        }
+
+        if (selectedStatus != "Все")
+        {
+            bool isActive = selectedStatus == "Активен";
+            query = query.Where(u => u.IsActive == isActive);
+        }
+
+        filteredUsers = query.ToList();
+        StateHasChanged();
+    }
+
+    private void ResetFilters()
+    {
+        searchTerm = "";
+        selectedRole = "Все";
+        selectedStatus = "Все";
+        filteredUsers = users.ToList();
+        StateHasChanged();
+    }
+
+    private async Task AddUser()
+    {
+        await DialogService.Alert("Форма добавления пользователя будет здесь", "Информация");
+    }
+
+    private async Task OpenDetails(User user)
+    {
+        await DialogService.Alert($"Пользователь: {user.FullName}\nEmail: {user.Email}\nРоль: {user.Role}\nОтдел: {user.Department}\nТелефон: {user.Phone}", "Информация");
+    }
+}
