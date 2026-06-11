@@ -4,6 +4,7 @@
 @inject DialogService DialogService
 @inject NavigationManager Navigation
 @inject Services.DeviceService DeviceService
+@inject Services.DataService DataService
 
 @if (DeviceService.IsMobile)
 {
@@ -248,31 +249,12 @@ else
     private List<string> roles = new() { "Все", "Администратор", "Инженер", "Мастер", "Оператор" };
     private List<string> statuses = new() { "Все", "Активен", "Заблокирован" };
 
-    private ObservableCollection<User> users = new()
-    {
-        new User { Id = 1, Username = "ivanov", Email = "ivanov@example.com", FullName = "Иванов Иван Иванович", Role = "Администратор", Department = "ИТ", Phone = "+7 (999) 123-45-67", IsActive = true, CreatedAt = DateTime.Now.AddMonths(-6) },
-        new User { Id = 2, Username = "petrov", Email = "petrov@example.com", FullName = "Петров Петр Петрович", Role = "Инженер", Department = "Цех 1", Phone = "+7 (999) 234-56-78", IsActive = true, CreatedAt = DateTime.Now.AddMonths(-3) },
-        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
-        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
-        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
-        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
-        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
-        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
-        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
-        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
-        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
-        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
-        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
-        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
-        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
-        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) },
-        new User { Id = 3, Username = "sidorov", Email = "sidorov@example.com", FullName = "Сидоров Сидор Сидорович", Role = "Мастер", Department = "Цех 2", Phone = "+7 (999) 345-67-89", IsActive = false, CreatedAt = DateTime.Now.AddMonths(-1) }
-    };
-
+    private List<User> users = new();
     private List<User> filteredUsers = new();
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        users = await DataService.GetUsersAsync();
         filteredUsers = users.ToList();
     }
 

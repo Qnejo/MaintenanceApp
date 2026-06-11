@@ -18,7 +18,7 @@ namespace MaintenanceApp.Services
         // ========== ОБОРУДОВАНИЕ ==========
 
         // Получить всё оборудование
-        public async Task<List<Equipment>> GetEquipmentAsync()
+        public async Task<List<Equipment>> GetEquipmentsAsync()
         {
             return await _context.Equipment.ToListAsync();
         }
@@ -54,7 +54,16 @@ namespace MaintenanceApp.Services
 
         public async Task<List<MaintenancePlan>> GetMaintenancePlansAsync()
         {
-            return await _context.MaintenancePlans.ToListAsync();
+            return await _context.MaintenancePlans
+            .Include(mp => mp.Equipment) // Подгружаем связанное оборудование
+            .ToListAsync();
+        }
+
+        public async Task<MaintenancePlan?> GetMaintenancePlanByIdAsync(int id)
+        {
+            return await _context.MaintenancePlans
+                .Include(mp => mp.Equipment) // Подгружаем связанное оборудование
+                .FirstOrDefaultAsync(mp => mp.Id == id);
         }
 
         public async Task AddMaintenancePlanAsync(MaintenancePlan plan)
@@ -74,5 +83,31 @@ namespace MaintenanceApp.Services
             _context.MaintenancePlans.Remove(plan);
             await _context.SaveChangesAsync();
         }
+
+        // ========== ПОЛЬЗОВАТЕЛИ ==========
+
+        public async Task<List<User>> GetUsersAsync()
+        {
+            return await _context.Users.ToListAsync();
+        }
+
+        public async Task AddUserAsync(User user)
+        {
+            await _context.Users.AddAsync(user);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task UpdateUserAsync(User user)
+        {
+            _context.Users.Update(user);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteUserAsync(User user)
+        {
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
+        }
+
     }
 }

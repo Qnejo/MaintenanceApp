@@ -198,7 +198,7 @@ else
     private async Task LoadData()
     {
         isLoading = true;
-        equipment = await DataService.GetEquipmentAsync();
+        equipment = await DataService.GetEquipmentsAsync();
         isLoading = false;
         StateHasChanged();
     }

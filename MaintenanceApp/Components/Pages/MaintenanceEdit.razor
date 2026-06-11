@@ -4,186 +4,186 @@
 @inject DialogService DialogService
 @inject NavigationManager Navigation
 @inject Services.DeviceService DeviceService
+@inject Services.DataService DataService
 
 @if (DeviceService.IsMobile)
 {
     <!-- МОБИЛЬНАЯ ВЕРСИЯ -->
     <div style="padding: 16px;">
-        <!-- Заголовок -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <RadzenText Tag="Tag.H1" TextStyle="TextStyle.H6">
-                @(IsAddMode ? "Добавление планового ТО" : $"Редактирование: {Maintenance.DisplayName}")
+                @(IsAddMode ? "Добавление планового ТО" : $"Редактирование: {Maintenance.MaintenanceType}")
             </RadzenText>
             <RadzenButton Icon="close" ButtonStyle="ButtonStyle.Light"
                           Size="ButtonSize.Small" Click="@(() => Navigation.NavigateTo("/maintenances"))" />
         </div>
 
-        <!-- Форма -->
-        <RadzenTemplateForm Data="@Maintenance" Submit="@(() => OnSave())" TItem="MaintenancePlan">
-            <!-- Оборудование -->
-            <div class="form-field">
-                <RadzenLabel Text="Оборудование *" />
-                <RadzenDropDown @bind-Value="@Maintenance.EquipmentId"
-                                Data="@equipmentList"
-                                TextProperty="Name"
-                                ValueProperty="Id"
-                                Style="width: 100%;"
-                                Placeholder="Выберите оборудование" />
-                <RadzenRequiredValidator Component="Maintenance.EquipmentId" Text="Оборудование обязательно" />
-            </div>
+        <div class="form-field @(errors.ContainsKey(nameof(Maintenance.EquipmentId)) ? "has-error" : "")">
+            <RadzenLabel Text="Оборудование *" />
+            <RadzenDropDown @bind-Value="@Maintenance.EquipmentId"
+                            Data="@equipmentList"
+                            TextProperty="DisplayName"
+                            ValueProperty="Id"
+                            Style="width: 100%;"
+                            Placeholder="Выберите оборудование" />
+            @if (errors.ContainsKey(nameof(Maintenance.EquipmentId)))
+            {
+                <div class="error-message">@errors[nameof(Maintenance.EquipmentId)]</div>
+            }
+        </div>
 
-            <!-- Тип ТО -->
-            <div class="form-field">
-                <RadzenLabel Text="Тип ТО *" />
-                <RadzenTextBox @bind-Value="@Maintenance.MaintenanceType"
-                               Style="width: 100%; resize: none;"
-                               Placeholder="Например: Ежемесячное ТО, Замена масла" />
-                <RadzenRequiredValidator Component="Maintenance.MaintenanceType" Text="Тип ТО обязателен" />
-            </div>
+        <div class="form-field @(errors.ContainsKey(nameof(Maintenance.MaintenanceType)) ? "has-error" : "")">
+            <RadzenLabel Text="Тип ТО *" />
+            <RadzenTextBox @bind-Value="@Maintenance.MaintenanceType"
+                           Style="width: 100%;"
+                           Placeholder="Например: Ежемесячное ТО" />
+            @if (errors.ContainsKey(nameof(Maintenance.MaintenanceType)))
+            {
+                <div class="error-message">@errors[nameof(Maintenance.MaintenanceType)]</div>
+            }
+        </div>
 
-            <!-- Плановая дата -->
-            <div class="form-field">
-                <RadzenLabel Text="Плановая дата *" />
-                <RadzenDatePicker @bind-Value="@Maintenance.PlannedDate"
-                                  Style="width: 100%;"
-                                  ShowTime="false" />
-                <RadzenRequiredValidator Component="Maintenance.PlannedDate" Text="Дата обязательна" />
-            </div>
+        <div class="form-field @(errors.ContainsKey(nameof(Maintenance.PlannedDate)) ? "has-error" : "")">
+            <RadzenLabel Text="Плановая дата *" />
+            <RadzenDatePicker @bind-Value="@Maintenance.PlannedDate"
+                              Style="width: 100%;"
+                              ShowTime="false" />
+            @if (errors.ContainsKey(nameof(Maintenance.PlannedDate)))
+            {
+                <div class="error-message">@errors[nameof(Maintenance.PlannedDate)]</div>
+            }
+        </div>
 
-            <!-- Ответственный -->
-            <div class="form-field">
-                <RadzenLabel Text="Ответственный" />
-                <RadzenDropDown @bind-Value="@Maintenance.Responsible"
-                                Data="@responsibleList"
-                                Style="width: 100%;"
-                                Placeholder="Выберите ответственного" />
-            </div>
+        <div class="form-field">
+            <RadzenLabel Text="Ответственный" />
+            <RadzenDropDown @bind-Value="@Maintenance.ResponsibleId"
+                            Data="@users"
+                            TextProperty="FullName"
+                            ValueProperty="Id"
+                            Style="width: 100%;"
+                            Placeholder="Выберите ответственного" />
+        </div>
 
-            <!-- Статус -->
-            <div class="form-field">
-                <RadzenLabel Text="Статус" />
-                <RadzenDropDown @bind-Value="@Maintenance.Status"
-                                Data="@statuses"
-                                Style="width: 100%;" />
-            </div>
+        <div class="form-field">
+            <RadzenLabel Text="Статус" />
+            <RadzenDropDown @bind-Value="@Maintenance.Status"
+                            Data="@statuses"
+                            Style="width: 100%;" />
+        </div>
 
-            <!-- Описание работ -->
-            <div class="form-field">
-                <RadzenLabel Text="Описание работ" />
-                <RadzenTextArea @bind-Value="@Maintenance.Description"
-                                Style="width: 100%; min-height: 100px; resize: none;"
-                                Placeholder="Описание планируемых работ" />
-            </div>
+        <div class="form-field">
+            <RadzenLabel Text="Описание работ" />
+            <RadzenTextArea @bind-Value="@Maintenance.Description"
+                            Style="width: 100%; min-height: 100px;"
+                            Placeholder="Описание планируемых работ" />
+        </div>
 
-            <!-- Стоимость -->
-            <div class="form-field">
-                <RadzenLabel Text="Стоимость (₽)" />
-                <RadzenNumeric @bind-Value="@Maintenance.Cost"
-                               Style="width: 100%;"
-                               Format="C0"
-                               Min="0" />
-            </div>
+        <div class="form-field">
+            <RadzenLabel Text="Стоимость (₽)" />
+            <RadzenNumeric @bind-Value="@Maintenance.Cost"
+                           Style="width: 100%;"
+                           Format="C0"
+                           Min="0" />
+        </div>
 
-            <!-- Кнопка -->
-            <div class="form-actions">
-                <RadzenButton Text="Сохранить"
-                              Icon="save"
-                              ButtonStyle="ButtonStyle.Primary"
-                              ButtonType="ButtonType.Submit"
-                              Style="width: 100%;" />
-            </div>
-        </RadzenTemplateForm>
+        <div class="form-actions">
+            <RadzenButton Text="Отмена" Icon="close" ButtonStyle="ButtonStyle.Primary"
+                          Click="@(() => Navigation.NavigateTo("/maintenances"))" />
+            <RadzenButton Text="Сохранить" Icon="save" ButtonStyle="ButtonStyle.Primary"
+                          Click="@OnSave" />
+        </div>
     </div>
 }
 else
 {
     <!-- ПК ВЕРСИЯ -->
     <RadzenCard Style="padding: 20px;">
-        <!-- Заголовок -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
             <RadzenText Tag="Tag.H1" TextStyle="TextStyle.H6">
                 @(IsAddMode ? "Добавление планового ТО" : $"Редактирование: {Maintenance.MaintenanceType}")
             </RadzenText>
-            <RadzenButton Icon="close" ButtonStyle="ButtonStyle.Light"
-                          Click="@(() => Navigation.NavigateTo("/maintenances"))" />
         </div>
 
-        <!-- Форма (две колонки) -->
-        <RadzenTemplateForm Data="@Maintenance" Submit="@(() => OnSave())" TItem="MaintenancePlan">
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                <!-- Левая колонка -->
-                <div>
-                    <div class="form-field">
-                        <RadzenLabel Text="Оборудование *" />
-                        <RadzenDropDown @bind-Value="@Maintenance.EquipmentId"
-                                        Data="@equipmentList"
-                                        TextProperty="DisplayName"
-                                        ValueProperty="Id"
-                                        Style="width: 100%;"
-                                        Placeholder="Выберите оборудование" />
-                        <RadzenRequiredValidator Component="Maintenance.EquipmentId" Text="Оборудование обязательно" />
-                    </div>
-
-                    <div class="form-field">
-                        <RadzenLabel Text="Тип ТО *" />
-                        <RadzenTextBox @bind-Value="@Maintenance.MaintenanceType"
-                                       Style="width: 100%; resize: none;"
-                                       Placeholder="Например: Ежемесячное ТО, Замена масла" />
-                        <RadzenRequiredValidator Component="Maintenance.MaintenanceType" Text="Тип ТО обязателен" />
-                    </div>
-
-                    <div class="form-field">
-                        <RadzenLabel Text="Плановая дата *" />
-                        <RadzenDatePicker @bind-Value="@Maintenance.PlannedDate"
-                                          Style="width: 100%;"
-                                          ShowTime="false" />
-                        <RadzenRequiredValidator Component="Maintenance.PlannedDate" Text="Дата обязательна" />
-                    </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div>
+                <div class="form-field @(errors.ContainsKey(nameof(Maintenance.EquipmentId)) ? "has-error" : "")">
+                    <RadzenLabel Text="Оборудование *" />
+                    <RadzenDropDown @bind-Value="@Maintenance.EquipmentId"
+                                    Data="@equipmentList"
+                                    TextProperty="DisplayName"
+                                    ValueProperty="Id"
+                                    Style="width: 100%;"
+                                    Placeholder="Выберите оборудование" />
+                    @if (errors.ContainsKey(nameof(Maintenance.EquipmentId)))
+                    {
+                        <div class="error-message">@errors[nameof(Maintenance.EquipmentId)]</div>
+                    }
                 </div>
 
-                <!-- Правая колонка -->
-                <div>
-                    <div class="form-field">
-                        <RadzenLabel Text="Ответственный" />
-                        <RadzenDropDown @bind-Value="@Maintenance.Responsible"
-                                        Data="@responsibleList"
-                                        Style="width: 100%;"
-                                        Placeholder="Выберите ответственного" />
-                    </div>
+                <div class="form-field @(errors.ContainsKey(nameof(Maintenance.MaintenanceType)) ? "has-error" : "")">
+                    <RadzenLabel Text="Тип ТО *" />
+                    <RadzenTextBox @bind-Value="@Maintenance.MaintenanceType"
+                                   Style="width: 100%;"
+                                   Placeholder="Например: Ежемесячное ТО" />
+                    @if (errors.ContainsKey(nameof(Maintenance.MaintenanceType)))
+                    {
+                        <div class="error-message">@errors[nameof(Maintenance.MaintenanceType)]</div>
+                    }
+                </div>
 
-                    <div class="form-field">
-                        <RadzenLabel Text="Статус" />
-                        <RadzenDropDown @bind-Value="@Maintenance.Status"
-                                        Data="@statuses"
-                                        Style="width: 100%;" />
-                    </div>
-
-                    <div class="form-field">
-                        <RadzenLabel Text="Стоимость (₽)" />
-                        <RadzenNumeric @bind-Value="@Maintenance.Cost"
-                                       Style="width: 100%;"
-                                       Format="C0"
-                                       Min="0" />
-                    </div>
+                <div class="form-field @(errors.ContainsKey(nameof(Maintenance.PlannedDate)) ? "has-error" : "")">
+                    <RadzenLabel Text="Плановая дата *" />
+                    <RadzenDatePicker @bind-Value="@Maintenance.PlannedDate"
+                                      Style="width: 100%;"
+                                      ShowTime="false" />
+                    @if (errors.ContainsKey(nameof(Maintenance.PlannedDate)))
+                    {
+                        <div class="error-message">@errors[nameof(Maintenance.PlannedDate)]</div>
+                    }
                 </div>
             </div>
 
-            <!-- Описание (на всю ширину) -->
-            <div class="form-field">
-                <RadzenLabel Text="Описание работ" />
-                <RadzenTextArea @bind-Value="@Maintenance.Description"
-                                Style="width: 100%; min-height: 100px; resize: none;"
-                                Placeholder="Описание планируемых работ" />
-            </div>
+            <div>
+                <div class="form-field">
+                    <RadzenLabel Text="Ответственный" />
+                    <RadzenDropDown @bind-Value="@Maintenance.ResponsibleId"
+                                    Data="@users"
+                                    TextProperty="FullName"
+                                    ValueProperty="Id"
+                                    Style="width: 100%;"
+                                    Placeholder="Выберите ответственного" />
+                </div>
 
-            <!-- Кнопки -->
-            <div style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 20px;">
-                <RadzenButton Text="Отмена" ButtonStyle="ButtonStyle.Secondary"
-                              Click="@(() => Navigation.NavigateTo("/maintenances"))" />
-                <RadzenButton Text="Сохранить" Icon="save" ButtonStyle="ButtonStyle.Primary"
-                              ButtonType="ButtonType.Submit" />
+                <div class="form-field">
+                    <RadzenLabel Text="Статус" />
+                    <RadzenDropDown @bind-Value="@Maintenance.Status"
+                                    Data="@statuses"
+                                    Style="width: 100%;" />
+                </div>
+
+                <div class="form-field">
+                    <RadzenLabel Text="Стоимость (₽)" />
+                    <RadzenNumeric @bind-Value="@Maintenance.Cost"
+                                   Style="width: 100%;"
+                                   Format="C0"
+                                   Min="0" />
+                </div>
             </div>
-        </RadzenTemplateForm>
+        </div>
+
+        <div class="form-field">
+            <RadzenLabel Text="Описание работ" />
+            <RadzenTextArea @bind-Value="@Maintenance.Description"
+                            Style="width: 100%; min-height: 100px;"
+                            Placeholder="Описание планируемых работ" />
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 20px;">
+            <RadzenButton Text="Отмена" Icon="close" ButtonStyle="ButtonStyle.Primary"
+                          Click="@(() => Navigation.NavigateTo("/maintenances"))" />
+            <RadzenButton Text="Сохранить" Icon="save" ButtonStyle="ButtonStyle.Primary"
+                          Click="@OnSave" />
+        </div>
     </RadzenCard>
 }
 
@@ -192,13 +192,44 @@ else
         margin-bottom: 20px;
     }
 
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+        .form-actions .rz-button {
+            flex: 1;
+        }
+
+    /* Стили для ошибок валидации */
+    .has-error .rz-textbox,
+    .has-error .rz-dropdown,
+    .has-error .rz-datepicker {
+        border-color: #d32f2f !important;
+        box-shadow: 0 0 0 1px #d32f2f !important;
+    }
+
+    .error-message {
+        color: #d32f2f;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    @@media (min-width: 640px) {
+        .form-actions {
+            justify-content: flex-end;
+        }
+
+            .form-actions .rz-button {
+                flex: none;
+                min-width: 120px;
+            }
+    }
+
     @@media (max-width: 767px) {
         .form-field {
             margin-bottom: 16px;
-        }
-
-        .form-actions {
-            margin-top: 24px;
         }
     }
 </style>
@@ -209,14 +240,16 @@ else
 
     private MaintenancePlan Maintenance { get; set; } = new();
     private bool IsAddMode => Id == 0;
+    private Dictionary<string, string> errors = new();
 
     private List<Equipment> equipmentList = new();
-    private List<string> responsibleList = new() { "Иванов И.И.", "Петров П.П.", "Сидоров С.С.", "Кузнецов А.А." };
+    private List<User> users = new();
     private List<string> statuses = new() { "Запланировано", "Выполнено", "Просрочено", "Отменено" };
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        LoadEquipmentList();
+        equipmentList = await DataService.GetEquipmentsAsync();
+        users = await DataService.GetUsersAsync();
 
         if (IsAddMode)
         {
@@ -228,59 +261,56 @@ else
         }
         else
         {
-            LoadMaintenance();
-        }
-    }
-
-    private void LoadEquipmentList()
-    {
-        // Временная заглушка. Потом замените на загрузку из БД
-        equipmentList = new List<Equipment>
-        {
-            new Equipment { Id = 1, Name = "Компрессор", Manufacturer = "ABC Corp", Model = "Model X", Description = "Описание компрессора", SerialNumber = "SN-001", Location = "Цех 1", InventoryNumber = "INV-001", Status = "Работает", NextMaintenanceDate = DateTime.Now.AddMonths(1), IsSelected = false },
-            new Equipment { Id = 2, Name = "Насос", Manufacturer = "XYZ Inc", Model = "Model Y", Description = "Описание насоса", SerialNumber = "SN-002", Location = "Цех 2", InventoryNumber = "INV-002", Status = "Требует ремонта", NextMaintenanceDate = DateTime.Now.AddMonths(2), IsSelected = false },
-            new Equipment { Id = 3, Name = "Генератор", Manufacturer = "123 Ltd", Model = "Model Z", Description = "Описание генератора", SerialNumber = "SN-003", Location = "Цех 3", InventoryNumber = "INV-003", Status = "Работает", NextMaintenanceDate = DateTime.Now.AddMonths(3), IsSelected = false }
-        };
-    }
-
-    private void LoadMaintenance()
-    {
-        // Временная заглушка. Потом замените на загрузку из БД
-        var mockData = new List<MaintenancePlan>
-        {
-            new MaintenancePlan { Id = 1, EquipmentId = 1, EquipmentName = "Компрессор", MaintenanceType = "Ежемесячное ТО", PlannedDate = DateTime.Now.AddDays(5), Status = "Запланировано", Responsible = "Иванов И.И.", Description = "Плановый осмотр", Cost = 5000 },
-            new MaintenancePlan { Id = 2, EquipmentId = 2, EquipmentName = "Насос", MaintenanceType = "Замена масла", PlannedDate = DateTime.Now.AddDays(12), Status = "Запланировано", Responsible = "Петров П.П.", Description = "Замена масла и фильтров", Cost = 8000 },
-            new MaintenancePlan { Id = 3, EquipmentId = 3, EquipmentName = "Генератор", MaintenanceType = "Техническое обслуживание", PlannedDate = DateTime.Now.AddDays(20), Status = "Запланировано", Responsible = "Сидоров С.С.", Description = "Полное ТО", Cost = 15000 }
-        };
-
-        Maintenance = mockData.FirstOrDefault(m => m.Id == Id) ?? new MaintenancePlan();
-
-        // Подставляем название оборудования для отображения в заголовке
-        if (Maintenance.EquipmentId > 0)
-        {
-            var equipment = equipmentList.FirstOrDefault(e => e.Id == Maintenance.EquipmentId);
-            if (equipment != null)
-                Maintenance.EquipmentName = equipment.Name;
+            Maintenance = await DataService.GetMaintenancePlanByIdAsync(Id);
+            if (Maintenance == null)
+            {
+                await DialogService.Alert("Плановое ТО не найдено", "Ошибка");
+                Navigation.NavigateTo("/maintenances");
+            }
         }
     }
 
     private async Task OnSave()
     {
-        // Сохраняем название оборудования
-        var equipment = equipmentList.FirstOrDefault(e => e.Id == Maintenance.EquipmentId);
-        Maintenance.EquipmentName = equipment?.Name ?? "";
+        // Очищаем предыдущие ошибки
+        errors.Clear();
 
-        if (IsAddMode)
+        // Проверка полей
+        if (Maintenance.EquipmentId == 0)
+            errors[nameof(Maintenance.EquipmentId)] = "Выберите оборудование";
+
+        if (string.IsNullOrWhiteSpace(Maintenance.MaintenanceType))
+            errors[nameof(Maintenance.MaintenanceType)] = "Тип ТО обязателен";
+
+        if (Maintenance.PlannedDate == null || Maintenance.PlannedDate == default)
+            errors[nameof(Maintenance.PlannedDate)] = "Плановая дата обязательна";
+
+        // Если есть ошибки, показываем их на форме и не сохраняем
+        if (errors.Any())
         {
-            // TODO: добавить в БД
-            await DialogService.Alert("Плановое ТО добавлено", "Успех");
-        }
-        else
-        {
-            // TODO: обновить в БД
-            await DialogService.Alert("Изменения сохранены", "Успех");
+            StateHasChanged();
+            return;
         }
 
-        Navigation.NavigateTo("/maintenances");
+        try
+        {
+            if (IsAddMode)
+            {
+                await DataService.AddMaintenancePlanAsync(Maintenance);
+                await DialogService.Alert("Плановое ТО добавлено", "Успех");
+            }
+            else
+            {
+                await DataService.UpdateMaintenancePlanAsync(Maintenance);
+                await DialogService.Alert("Изменения сохранены", "Успех");
+            }
+
+            Navigation.NavigateTo("/maintenances");
+        }
+        catch (Exception ex)
+        {
+            var errorDetail = ex.InnerException?.Message ?? ex.Message;
+            await DialogService.Alert($"Ошибка сохранения: {errorDetail}", "Ошибка");
+        }
     }
 }

@@ -1,6 +1,7 @@
 ﻿@using MaintenanceApp.Data.Models
 @inject DialogService DialogService
 @inject NavigationManager Navigation
+@inject Services.DataService DataService
 
 <div class="dialog-container">
     <!-- Заголовок с иконкой -->
@@ -21,7 +22,7 @@
             <div class="info-label">Оборудование</div>
             <div class="info-value">
                 <RadzenIcon Icon="precision_manufacturing" Style="font-size: 14px; margin-right: 4px; color: #1976d2;" />
-                @Maintenance.EquipmentName
+                @Maintenance.Equipment?.Name
             </div>
         </div>
 

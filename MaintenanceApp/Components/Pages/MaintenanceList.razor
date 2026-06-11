@@ -48,7 +48,7 @@
             {
                 <div class="maintenance-card" @onclick="() => OpenDetails(item)">
                     <div class="card-header">
-                        <div class="card-title">@item.EquipmentName</div>
+                        <div class="card-title">@item.Equipment?.Name</div>
                         <div class="card-type">@item.MaintenanceType</div>
                     </div>
                     <div class="card-info">

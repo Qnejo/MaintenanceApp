@@ -1,19 +1,63 @@
-﻿namespace MaintenanceApp.Data.Models
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace MaintenanceApp.Data.Models
 {
     public class MaintenancePlan
     {
+        [Key]
         public int Id { get; set; }
-        public int EquipmentId { get; set; }          // Ссылка на оборудование
-        public string EquipmentName { get; set; }     // Название (для быстрого отображения)
-        public string MaintenanceType { get; set; }   // Тип: Ежемесячное, Квартальное, Годовое
-        public DateTime PlannedDate { get; set; }     // Плановая дата
-        public string Status { get; set; }            // Запланировано, Выполнено, Просрочено
-        public string Responsible { get; set; }       // Ответственный
-        public string Description { get; set; }       // Описание работ
-        public DateTime CreatedAt { get; set; }       // Дата создания
-        public DateTime? CompletedDate { get; set; }  // Дата выполнения
-        public string WorkPerformed { get; set; }     // Что сделано (текст)
-        public decimal Cost { get; set; }             // Стоимость ТО
-        public string DisplayName => $"{EquipmentName} - {MaintenanceType}";
+        public int EquipmentId { get; set; }
+
+        // Связь с пользователем, который создал план ТО
+        // Это поле может быть null, если план ТО был создан автоматически или без указания пользователя
+        public int? UserId { get; set; }
+
+        [Required(ErrorMessage = "Тип ТО обязателен")]
+        [Display(Name = "Тип ТО")]
+        public string MaintenanceType { get; set; }
+
+        [Required(ErrorMessage = "Плановая дата обязательна")]
+        [Display(Name = "Плановая дата")]
+        public DateTime PlannedDate { get; set; }
+
+        [Required(ErrorMessage = "Статус обязателен")]
+        [Display(Name = "Статус")]
+        public string Status { get; set; }
+
+        [Required(ErrorMessage = "Ответственный обязателен")]
+        [Display(Name = "Ответственный")]
+        public int ResponsibleId { get; set; }
+
+        [Display(Name = "Описание работ")]
+        public string? Description { get; set; }
+
+        [Display(Name = "Дата создания")]
+        public DateTime CreatedAt { get; set; } = DateTime.Now;
+
+        [Display(Name = "Дата выполнения")]
+        public DateTime? CompletedDate { get; set; }
+
+        [Display(Name = "Выполненные работы")]
+        public string? WorkPerformed { get; set; }
+
+        [Display(Name = "Стоимость")]
+        [DataType(DataType.Currency)]
+        public decimal? Cost { get; set; }
+
+        // Навигационное свойство для связи с ответственным пользователем
+        [ForeignKey("ResponsibleId")]
+        public virtual User? Responsible { get; set; }
+
+        // Навигационное свойство для связи с пользователем
+        [ForeignKey("UserId")]
+        public virtual User? User { get; set; }
+
+        // Навигационное свойство для связи с оборудованием
+        [ForeignKey("EquipmentId")]
+        public virtual Equipment? Equipment { get; set; }
+
+        [NotMapped]
+        public string DisplayName => $"{Equipment?.Name} - {MaintenanceType}";
     }
 }
