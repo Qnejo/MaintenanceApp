@@ -1,31 +1,77 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MaintenanceApp.Data.Models
 {
     public class Equipment
     {
+        [Key]
         public int Id { get; set; }
-        public string Name { get; set; }                   // Название
-        public string InventoryNumber { get; set; }        // Инвентарный номер
-        public string Location { get; set; }               // Местоположение (цех, участок)
-        public string Status { get; set; }                 // Статус: Работает, В ремонте, Списан
-        public string Manufacturer { get; set; }           // Производитель
-        public string Model { get; set; }                  // Модель
-        public string SerialNumber { get; set; }           // Серийный номер
-        public string Description { get; set; }            // Описание
-        public DateTime PastMaintenanceDate { get; set; }  // Дата последнего ТО
-        public DateTime NextMaintenanceDate { get; set; }  // Дата следующего ТО
-        public DateTime PurchaseDate { get; set; }         // Дата покупки
-        public decimal PurchaseCost { get; set; }          // Стоимость покупки
+
+        [Required(ErrorMessage = "Название обязательно")]
+        [Display(Name = "Название")]
+        public string Name { get; set; }
+
+        [Required(ErrorMessage = "Инвентарный номер обязателен")]
+        [Display(Name = "Инвентарный номер")]
+        public string InventoryNumber { get; set; }
+
+        [Required(ErrorMessage = "Местоположение обязательно")]
+        [Display(Name = "Местоположение")]
+        public string Location { get; set; }
+
+        [Required(ErrorMessage = "Статус обязателен")]
+        [Display(Name = "Статус")]
+        public string Status { get; set; } = "Работает";
+
+        [Required(ErrorMessage = "Производитель обязателен")]
+        [Display(Name = "Производитель")]
+        public string Manufacturer { get; set; }
+
+        // Модель может быть необязательной, так как не всегда есть точная модель
+        [Display(Name = "Модель")]
+        public string? Model { get; set; }
+
+        // Серийный номер может быть необязательным, так как не всегда он есть или известен
+        [Display(Name = "Серийный номер")]
+        public string? SerialNumber { get; set; }
+
+        // Описание может быть необязательным, так как не всегда есть подробная информация
+        [Display(Name = "Описание")]
+        public string? Description { get; set; }
+
+        // Даты ТО и покупки могут быть необязательными, так как не всегда они известны или применимы
+        [Display(Name = "Дата последнего ТО")]
+        public DateTime? PastMaintenanceDate { get; set; }
+
+        // Дата следующего ТО может быть необязательной, так как не всегда есть точный план ТО
+        [Display(Name = "Дата следующего ТО")]
+        public DateTime? NextMaintenanceDate { get; set; }
+
+        // Дата покупки может быть необязательной, так как не всегда она известна или применима
+        [Display(Name = "Дата покупки")]
+        public DateTime? PurchaseDate { get; set; }
+
+        // Стоимость покупки может быть необязательной, так как не всегда она известна или применима
+        [Display(Name = "Стоимость покупки")]
+        [DataType(DataType.Currency)]
+        public decimal? PurchaseCost { get; set; }
+
+        // QR код и токен могут быть необязательными, так как не всегда используется QR идентификация
+        [Display(Name = "QR код")]
+        public string? QrCode { get; set; }
+
+        [Display(Name = "QR токен")]
+        public string? QrToken { get; set; }
+
+        [Display(Name = "Дата генерации QR")]
+        public DateTime? QrGeneratedAt { get; set; }
+
+        // Только для UI, не сохраняется в БД
+        [NotMapped]
         public bool IsSelected { get; set; }
+
+        [NotMapped]
         public string DisplayName => $"{Name} ({Model}) - {Location}";
-
-        // QR-код для оборудования
-        public string QrCode { get; set; } = string.Empty;      // Уникальный идентификатор для QR
-        public string QrToken { get; set; } = string.Empty;     // Токен для защиты (опционально)
-        public DateTime? QrGeneratedAt { get; set; }            // Дата генерации QR
     }
-
 }

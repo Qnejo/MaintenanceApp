@@ -1,10 +1,10 @@
 ﻿@page "/equipments"
 @using MaintenanceApp.Data.Models;
-@using System.Collections.ObjectModel;
 @using MaintenanceApp.Components.Dialogs;
 @inject DialogService DialogService
 @inject NavigationManager Navigation
 @inject Services.DeviceService DeviceService
+@inject Services.DataService DataService
 
 @if (DeviceService.IsMobile)
 {
@@ -31,7 +31,7 @@
         <div class="actions-bar-mobile">
             <RadzenButton Text="Добавить" Icon="add" ButtonStyle="ButtonStyle.Primary" 
                           Click="@AddEquipment" Style="width: 100%;" />
-            <RadzenButton Text="Сканировать QR" Icon="qr_code_scanner" ButtonStyle="ButtonStyle.Secondary"
+            <RadzenButton Disabled="true" Text="Сканировать QR" Icon="qr_code_scanner" ButtonStyle="ButtonStyle.Primary"
                           Click="@StartScanning" />
             @if (!selectionMode)
             {
@@ -72,7 +72,7 @@
                     </div>
                     <div class="card-date">
                         <div class="date-label">След. ТО</div>
-                        <div class="date-day">@item.NextMaintenanceDate.ToString("dd.MM")</div>
+                        <div class="date-day">@item.NextMaintenanceDate?.ToString("dd.MM")</div>
                     </div>
                 </div>
             }
@@ -180,20 +180,36 @@ else
 <link rel="stylesheet" href="css/equipment.css" />
 
 @code {
+    // Режим выбора для массовых действий
     private bool selectionMode = false;
 
-    private ObservableCollection<Equipment> equipment = new()
-    {
-        new Equipment { Id = 1, Name = "Компрессор", Manufacturer = "ABC Corp", Model = "Model X", Description = "Описание компрессора", SerialNumber = "SN-001", Location = "Цех 1", InventoryNumber = "INV-001", Status = "Работает", NextMaintenanceDate = DateTime.Now.AddMonths(1), IsSelected = false },
-        new Equipment { Id = 2, Name = "Насос", Manufacturer = "XYZ Inc", Model = "Model Y", Description = "Описание насоса", SerialNumber = "SN-002", Location = "Цех 2", InventoryNumber = "INV-002", Status = "Требует ремонта", NextMaintenanceDate = DateTime.Now.AddMonths(2), IsSelected = false },
-        new Equipment { Id = 3, Name = "Генератор", Manufacturer = "123 Ltd", Model = "Model Z", Description = "Описание генератора", SerialNumber = "SN-003", Location = "Цех 3", InventoryNumber = "INV-003", Status = "Работает", NextMaintenanceDate = DateTime.Now.AddMonths(3), IsSelected = false }
-    };
+    // Список оборудования
+    private List<Equipment> equipment = new();
+    // Флаг загрузки данных
+    private bool isLoading = true;
 
+    // Загрузка данных при инициализации компонента
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    // Метод для загрузки данных из сервиса
+    private async Task LoadData()
+    {
+        isLoading = true;
+        equipment = await DataService.GetEquipmentAsync();
+        isLoading = false;
+        StateHasChanged();
+    }
+
+    // Статистика для ПК версии
     private int TotalEquipment => equipment.Count;
     private int EquipmentWorking => equipment.Count(e => e.Status == "Работает");
-    private int EquipmentNeedsRepair => equipment.Count(e => e.Status == "Требует ремонта");
+    private int EquipmentNeedsRepair => equipment.Count(e => e.Status == "В ремонте");
     private int OverdueMaintenance => equipment.Count(e => e.NextMaintenanceDate < DateTime.Now);
 
+    // Статистика для мобильной версии
     private List<StatItem> stats => new()
     {
         new() { Icon = "precision_manufacturing", Color = "#1976d2", Value = TotalEquipment, Label = "Всего" },
@@ -202,6 +218,7 @@ else
         new() { Icon = "warning", Color = "#d32f2f", Value = OverdueMaintenance, Label = "Просрочено" }
     };
 
+    // Вспомогательный класс для статистики в мобильной версии
     private class StatItem
     {
         public string Icon { get; set; } = "";
@@ -210,6 +227,7 @@ else
         public string Label { get; set; } = "";
     }
 
+    // Метод для получения цвета статуса
     private string GetStatusColor(string status) => status switch
     {
         "Работает" => "#2e7d32",
@@ -217,6 +235,7 @@ else
         _ => "#d32f2f"
     };
 
+    // Метод для отмены режима выбора
     private void CancelSelection()
     {
         selectionMode = false;
@@ -224,16 +243,21 @@ else
         StateHasChanged();
     }
 
+    // Метод для удаления выбранных элементов
     private async Task DeleteSelected()
     {
         var selected = equipment.Where(e => e.IsSelected).ToList();
         if (selected.Count == 0) return;
+
         var confirm = await DialogService.Confirm($"Удалить {selected.Count} элементов?", "Подтверждение",
             new ConfirmOptions { OkButtonText = "Да", CancelButtonText = "Нет" });
         if (confirm == true)
         {
-            foreach (var e in selected) equipment.Remove(e);
-            StateHasChanged();
+            foreach (var item in selected)
+            {
+                await DataService.DeleteEquipmentAsync(item);
+            }
+            await LoadData();
         }
     }
 

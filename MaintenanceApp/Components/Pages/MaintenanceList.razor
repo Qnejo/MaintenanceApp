@@ -5,6 +5,7 @@
 @inject DialogService DialogService
 @inject NavigationManager Navigation
 @inject Services.DeviceService DeviceService
+@inject Services.DataService DataService
 
 @if (DeviceService.IsMobile)
 {
@@ -179,22 +180,25 @@ else
     private List<string> periods = new() { "Все", "Эта неделя", "Следующая неделя", "Этот месяц", "Следующий месяц", "Квартал" };
     private List<string> statuses = new() { "Все", "Запланировано", "Выполнено", "Просрочено", "Отменено" };
 
-    private ObservableCollection<MaintenancePlan> maintenances = new()
-    {
-        new MaintenancePlan { Id = 1, EquipmentId = 1, EquipmentName = "Компрессор", MaintenanceType = "Ежемесячное ТО", PlannedDate = DateTime.Now.AddDays(5), Status = "Запланировано", Responsible = "Иванов И.И." },
-        new MaintenancePlan { Id = 2, EquipmentId = 1, EquipmentName = "Компрессор", MaintenanceType = "Замена масла", PlannedDate = DateTime.Now.AddDays(-3), Status = "Просрочено", Responsible = "Петров П.П." },
-        new MaintenancePlan { Id = 3, EquipmentId = 2, EquipmentName = "Насос", MaintenanceType = "Плановый осмотр", PlannedDate = DateTime.Now.AddDays(12), Status = "Запланировано", Responsible = "Сидоров С.С." },
-        new MaintenancePlan { Id = 4, EquipmentId = 2, EquipmentName = "Насос", MaintenanceType = "Замена уплотнений", PlannedDate = DateTime.Now.AddMonths(1), Status = "Запланировано", Responsible = "Иванов И.И." },
-        new MaintenancePlan { Id = 5, EquipmentId = 3, EquipmentName = "Генератор", MaintenanceType = "Техническое обслуживание", PlannedDate = DateTime.Now.AddDays(-15), Status = "Просрочено", Responsible = "Петров П.П." },
-        new MaintenancePlan { Id = 6, EquipmentId = 3, EquipmentName = "Генератор", MaintenanceType = "Проверка обмоток", PlannedDate = DateTime.Now.AddDays(20), Status = "Запланировано", Responsible = "Сидоров С.С." }
-    };
+    private List<MaintenancePlan> maintenances = new();
+    private bool isLoading = true;
 
-    private List<MaintenancePlan> filteredMaintenances = new();
-
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        await LoadData();
         filteredMaintenances = maintenances.ToList();
     }
+
+    private async Task LoadData()
+    {
+        isLoading = true;
+        maintenances = await DataService.GetMaintenancePlansAsync();
+        ApplyFilters();
+        isLoading = false;
+        StateHasChanged();
+    }
+
+    private List<MaintenancePlan> filteredMaintenances = new();
 
     private void ApplyFilters()
     {
@@ -243,6 +247,7 @@ else
         StateHasChanged();
     }
 
+    // Метод для сброса фильтров
     private void ResetFilters()
     {
         selectedPeriod = "Все";
@@ -251,6 +256,7 @@ else
         StateHasChanged();
     }
 
+    // Метод для получения CSS класса в зависимости от статуса
     private string GetStatusClass(string status) => status switch
     {
         "Запланировано" => "status-Запланировано",
@@ -260,6 +266,7 @@ else
         _ => ""
     };
 
+    // Метод для открытия диалога с деталями ТО
     private async Task OpenDetails(MaintenancePlan plan)
     {
         await DialogService.OpenAsync<MaintenanceDetailsDialog>(
@@ -274,6 +281,7 @@ else
         Navigation.NavigateTo($"/maintenances/edit/{plan.Id}");
     }
 
+    // Метод для отметки ТО как выполненного
     private async Task MarkCompleted(MaintenancePlan plan)
     {
         var confirm = await DialogService.Confirm($"Отметить как выполненное ТО \"{plan.MaintenanceType}\"?", "Подтверждение");
@@ -281,6 +289,8 @@ else
         {
             plan.Status = "Выполнено";
             ApplyFilters();
+            await DataService.UpdateMaintenancePlanAsync(plan);
+            await LoadData();
             await DialogService.Alert("Статус обновлён", "Успех");
         }
     }

@@ -20,6 +20,7 @@ namespace MaintenanceApp
             builder.Services.AddRadzenComponents();
             builder.Services.AddSingleton<DeviceService>();
             builder.Services.AddSingleton<QrService>();
+            builder.Services.AddSingleton<DataService>();
 
 #if DEBUG
             builder.Services.AddBlazorWebViewDeveloperTools();
