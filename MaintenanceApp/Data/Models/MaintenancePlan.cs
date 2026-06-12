@@ -35,6 +35,9 @@ namespace MaintenanceApp.Data.Models
         [Display(Name = "Дата создания")]
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
+        [Display(Name = "Дата обновления")]
+        public DateTime? UpdatedAt { get; set; }
+
         [Display(Name = "Дата выполнения")]
         public DateTime? CompletedDate { get; set; }
 

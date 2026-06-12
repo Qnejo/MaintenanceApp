@@ -62,7 +62,7 @@
                         </div>
                         <div class="info-row">
                             <span class="info-label">Ответственный:</span>
-                            <span class="info-value">@item.Responsible</span>
+                            <span class="info-value">@item.Responsible.FullName</span>
                         </div>
                     </div>
                     <div class="card-actions" @onclick:stopPropagation="true">
@@ -153,11 +153,11 @@ else
 
                 <Columns>
                     <RadzenDataGridColumn TItem="MaintenancePlan" Filterable="false" Property="Id" Title="ID" Width="50px" />
-                    <RadzenDataGridColumn TItem="MaintenancePlan" Property="EquipmentName" Title="Оборудование" />
+                    <RadzenDataGridColumn TItem="MaintenancePlan" Property="Equipment.Name" Title="Оборудование" />
                     <RadzenDataGridColumn TItem="MaintenancePlan" Property="MaintenanceType" Title="Тип ТО" />
                     <RadzenDataGridColumn TItem="MaintenancePlan" Property="PlannedDate" Title="Плановая дата" FormatString="{0:dd.MM.yyyy}" />
                     <RadzenDataGridColumn TItem="MaintenancePlan" Property="Status" Title="Статус" />
-                    <RadzenDataGridColumn TItem="MaintenancePlan" Property="Responsible" Title="Ответственный" />
+                    <RadzenDataGridColumn TItem="MaintenancePlan" Property="Responsible.FullName" Title="Ответственный" />
                 </Columns>
             </RadzenDataGrid>
         </div>

@@ -56,6 +56,7 @@ namespace MaintenanceApp.Services
         {
             return await _context.MaintenancePlans
             .Include(mp => mp.Equipment) // Подгружаем связанное оборудование
+            .Include(mp => mp.Responsible) // Подгружаем ответственного пользователя
             .ToListAsync();
         }
 
@@ -63,6 +64,7 @@ namespace MaintenanceApp.Services
         {
             return await _context.MaintenancePlans
                 .Include(mp => mp.Equipment) // Подгружаем связанное оборудование
+                .Include(mp => mp.Responsible) // Подгружаем ответственного пользователя
                 .FirstOrDefaultAsync(mp => mp.Id == id);
         }
 
@@ -74,8 +76,19 @@ namespace MaintenanceApp.Services
 
         public async Task UpdateMaintenancePlanAsync(MaintenancePlan plan)
         {
-            _context.MaintenancePlans.Update(plan);
-            await _context.SaveChangesAsync();
+            var existing = await _context.MaintenancePlans.FindAsync(plan.Id);
+            if (existing != null)
+            {
+                // Сохраняем оригинальную дату создания
+                plan.CreatedAt = existing.CreatedAt;
+
+                // Устанавливаем дату обновления
+                plan.UpdatedAt = DateTime.Now;
+
+                _context.Entry(existing).CurrentValues.SetValues(plan);
+                await _context.SaveChangesAsync();
+            }
+
         }
 
         public async Task DeleteMaintenancePlanAsync(MaintenancePlan plan)
