@@ -1,101 +1,84 @@
-/* equipment.css - стили для страницы оборудования */
-
-/* ===== ОБЩИЕ СТИЛИ ===== */
-.stats-container {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    margin-bottom: 20px;
+.rz-grid-table tbody tr:hover > td {
+    background-color: #e3f2fd !important; /* Цвет фона при наведении */
+    cursor: pointer; /* Меняем курсор на "руку" */
 }
 
-.stat-value {
-    font-size: 24px;
-    font-weight: bold;
-    margin-top: 8px;
+/* Общие стили */
+.page-container {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
 }
 
-.stat-label {
-    font-size: 11px;
-    color: #666;
-}
-
-/* ===== КНОПКИ (ПК) ===== */
-.actions-bar {
+.page-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: 24px;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
 }
 
-.actions-left, .actions-right {
+.header-actions {
     display: flex;
-    gap: 10px;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
 }
 
-/* ===== КАРТОЧКИ ОБОРУДОВАНИЯ ===== */
-.equipment-card {
-    background: white;
-    border-radius: 16px;
+/* Статистика */
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    text-align: center;
+    padding: 20px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: default;
+}
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+.stat-value {
+    font-size: 32px;
+    font-weight: 600;
+    margin-top: 8px;
+    color: #1a1a1a;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: #666;
+    margin-top: 4px;
+}
+
+/* Сетка карточек */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+/* Карточка */
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
     padding: 16px;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    cursor: pointer;
-    transition: all 0.2s;
-    border: 1px solid #eef2f6;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-    position: relative;
-    margin-bottom: 12px;
-    width: 100%;
-    box-sizing: border-box;
+    background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+    border-bottom: 1px solid #eef2f6;
 }
 
-    .equipment-card:active {
-        background: #f8f9fa;
-        transform: scale(0.99);
-    }
-
-    .equipment-card::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        top: 12px;
-        bottom: 12px;
-        width: 3px;
-        background: #1976d2;
-        border-radius: 0 3px 3px 0;
-    }
-
-.card-checkbox {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    flex-shrink: 0;
-}
-
-    .card-checkbox .rz-checkbox {
-        transform: scale(1.2);
-    }
-
-.card-icon {
-    min-width: 52px;
-    height: 52px;
-    background: #e3f2fd;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-    .card-icon .rz-icon {
-        font-size: 28px !important;
-    }
-
-.card-content {
+.card-title-info {
     flex: 1;
     min-width: 0;
 }
@@ -104,168 +87,213 @@
     font-size: 16px;
     font-weight: 600;
     color: #1a1a1a;
-    margin-bottom: 8px;
+    margin-bottom: 4px;
     word-break: break-word;
 }
 
-.card-info {
-    font-size: 13px;
+.card-location {
+    font-size: 12px;
     color: #666;
-    margin-bottom: 4px;
     display: flex;
     align-items: center;
-    gap: 4px;
-    flex-wrap: wrap;
 }
 
-.info-label {
+.card-status-badge {
+    font-size: 12px;
     font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+
+.card-body {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.card-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+}
+
+.row-label {
     color: #888;
-    min-width: 70px;
-    font-size: 12px;
 }
 
-.card-status {
+.row-value {
+    color: #333;
+    font-weight: 500;
+}
+
+.card-footer {
+    padding: 10px 16px;
+    border-top: 1px solid #eef2f6;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    background: #fafafa;
+    border-radius: 0 0 12px 12px;
+}
+
+/* Карточки при наведении */
+.cards-grid .rz-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .cards-grid .rz-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+/* Статус бейджи */
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
     font-size: 12px;
     font-weight: 500;
-    margin-top: 6px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: currentColor;
     display: inline-block;
 }
 
-.card-date {
-    text-align: center;
-    min-width: 65px;
-    background: #f8f9fa;
-    padding: 10px 8px;
-    border-radius: 12px;
-    flex-shrink: 0;
+.status-Работает {
+    background: #e8f5e9;
+    color: #2e7d32;
 }
 
-.date-label {
-    font-size: 10px;
-    color: #888;
-    margin-bottom: 4px;
+.status-В_ремонте {
+    background: #fff3e0;
+    color: #ed6c02;
 }
 
-.date-day {
-    font-weight: 600;
-    font-size: 15px;
+.status-Неисправно {
+    background: #ffebee;
+    color: #d32f2f;
 }
 
-/* ===== МОБИЛЬНЫЕ СТАТИСТИКА ===== */
-.stat-card-mobile {
-    background: white;
-    border-radius: 12px;
-    padding: 12px;
-    text-align: center;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+.status-Списано {
+    background: #f5f5f5;
+    color: #666;
 }
 
-.actions-bar-mobile {
+/* Пагинация */
+.pagination-container {
     display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-bottom: 20px;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px 0;
+    border-top: 1px solid #eef2f6;
+    margin-top: 20px;
 }
 
-/* ===== АДАПТИВНОСТЬ ===== */
-@media (min-width: 768px) {
-    .desktop-view {
-        display: block;
+.pagination-info {
+    font-size: 14px;
+    color: #666;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.pagination-pages {
+    display: flex;
+    gap: 4px;
+    margin: 0 8px;
+}
+
+.pagination-page-size {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #666;
+}
+
+/* Пустое состояние */
+.empty-state {
+    text-align: center;
+    padding: 60px;
+    color: #999;
+}
+
+/* Стили для Radzen компонентов */
+::deep .rz-datatable {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+::deep .rz-datatable-thead > tr > th {
+    background: #f8f9fa;
+    font-weight: 600;
+}
+
+::deep .rz-datatable-row:hover {
+    background-color: #e3f2fd !important;
+    cursor: pointer;
+}
+
+::deep .rz-pager {
+    margin-top: 20px;
+}
+
+/* Адаптивность */
+@@media (max-width: 768px) {
+    .page-container {
+        padding: 16px;
     }
 
-    .mobile-view {
-        display: none;
+    .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
     }
 
     .stat-card {
         padding: 12px;
-        text-align: center;
-    }
-}
-
-@media (max-width: 767px) {
-    /* Скрываем десктопное */
-    .desktop-view {
-        display: none;
-    }
-
-    .mobile-view {
-        display: block;
-    }
-
-    /* Статистика */
-    .stats-container {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-        margin-bottom: 20px;
-    }
-
-    .stat-card {
-        background: transparent;
-        box-shadow: none;
-        padding: 8px;
-    }
-
-    .stat-card-mobile {
-        padding: 10px;
     }
 
     .stat-value {
-        font-size: 20px;
-        margin-top: 6px;
+        font-size: 24px;
     }
 
     .stat-label {
-        font-size: 10px;
-    }
-
-    /* Кнопки */
-    .actions-bar {
-        flex-direction: column;
-    }
-
-    .actions-left, .actions-right {
-        width: 100%;
-    }
-
-        .actions-left .rz-button,
-        .actions-right .rz-button {
-            flex: 1;
-        }
-
-    .actions-bar-mobile {
-        gap: 10px;
-        margin-bottom: 24px;
-    }
-
-    /* Карточки оборудования */
-    .equipment-card {
-        padding: 14px;
-        gap: 12px;
-        margin-bottom: 12px;
-    }
-
-    .card-icon {
-        min-width: 48px;
-        height: 48px;
-    }
-
-    .card-title {
-        font-size: 15px;
-    }
-
-    .card-info {
         font-size: 12px;
+    }
+
+    .cards-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .header-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .card-header {
+        flex-wrap: wrap;
+    }
+
+    .card-status-badge {
+        align-self: flex-start;
+    }
+
+    .pagination-container {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pagination-controls {
+        justify-content: center;
+    }
+
+    .pagination-page-size {
+        justify-content: center;
     }
 }

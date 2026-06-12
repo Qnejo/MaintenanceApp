@@ -1,219 +1,221 @@
 ﻿@page "/maintenances"
 @using MaintenanceApp.Data.Models
 @using MaintenanceApp.Components.Dialogs
-@using System.Collections.ObjectModel
 @inject DialogService DialogService
 @inject NavigationManager Navigation
-@inject Services.DeviceService DeviceService
 @inject Services.DataService DataService
 
-@if (DeviceService.IsMobile)
-{
-    <!-- МОБИЛЬНАЯ ВЕРСИЯ -->
-    <div style="padding: 16px;">
-        <!-- Заголовок -->
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <RadzenText Tag="Tag.H1" TextStyle="TextStyle.H6">Планирование ТО</RadzenText>
+<link rel="stylesheet" href="css/maintenance.css" />
+
+<div class="page-container">
+    <!-- Заголовок -->
+    <div class="page-header">
+        <RadzenText Tag="Tag.H1" TextStyle="TextStyle.H6">Планирование технического обслуживания</RadzenText>
+        <div class="header-actions">
+            <RadzenButtonGroup>
+                <RadzenButton Icon="grid_view" 
+                              ButtonStyle="@(viewMode == "cards" ? ButtonStyle.Primary : ButtonStyle.Secondary)"
+                              Click="@(() => SetViewMode("cards"))" />
+                <RadzenButton Icon="table_rows" 
+                              ButtonStyle="@(viewMode == "table" ? ButtonStyle.Primary : ButtonStyle.Secondary)"
+                              Click="@(() => SetViewMode("table"))" />
+            </RadzenButtonGroup>
+            <RadzenButton Text="Добавить ТО" Icon="add" ButtonStyle="ButtonStyle.Primary" Click="@AddMaintenance" />
         </div>
-
-        <!-- Фильтры -->
-        <div class="filters-mobile">
-            <RadzenDropDown @bind-Value="@selectedPeriod"
-                            Data="@periods"
-                            Style="width: 100%;"
-                            Placeholder="Период" />
-
-            <RadzenDropDown @bind-Value="@selectedStatus"
-                            Data="@statuses"
-                            Style="width: 100%;"
-                            Placeholder="Все статусы" />
-
-            <div class="filter-buttons">
-                <RadzenButton Text="Применить" Icon="filter_list" ButtonStyle="ButtonStyle.Primary"
-                              Click="@ApplyFilters" Style="flex: 1;" />
-                <RadzenButton Text="Сбросить" Icon="refresh" ButtonStyle="ButtonStyle.Primary"
-                              Click="@ResetFilters" Style="flex: 1;" />
-            </div>
-
-            <!-- Кнопка добавления -->
-            <div class="add-button-mobile">
-                <RadzenButton Text="Добавить плановое ТО" Icon="add" ButtonStyle="ButtonStyle.Primary"
-                              Click="@AddMaintenance" Style="width: 100%;" />
-            </div>
-        </div>
-
-        <!-- Карточки -->
-        <div class="mobile-view">
-            @foreach (var item in filteredMaintenances)
-            {
-                <div class="maintenance-card" @onclick="() => OpenDetails(item)">
-                    <div class="card-header">
-                        <div class="card-title">@item.Equipment?.Name</div>
-                        <div class="card-type">@item.MaintenanceType</div>
-                    </div>
-                    <div class="card-info">
-                        <div class="info-row">
-                            <span class="info-label">Плановая дата:</span>
-                            <span class="info-value">@item.PlannedDate.ToString("dd.MM.yyyy HH:mm")</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Статус:</span>
-                            <span class="status-badge @GetStatusClass(item.Status)">@item.Status</span>
-                        </div>
-                        <div class="info-row">
-                            <span class="info-label">Ответственный:</span>
-                            <span class="info-value">@item.Responsible.FullName</span>
-                        </div>
-                    </div>
-                    <div class="card-actions" @onclick:stopPropagation="true">
-                        <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
-                                      Tooltip="Редактировать" Click="@(() => EditMaintenance(item))" />
-                        <RadzenButton Icon="check_circle" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
-                                      Tooltip="Выполнено" Click="@(() => MarkCompleted(item))" />
-                    </div>
-                </div>
-            }
-
-            @if (!filteredMaintenances.Any())
-            {
-                <div class="empty-state">
-                    <RadzenIcon Icon="event_busy" Style="font-size: 48px; color: #ccc;" />
-                    <div style="margin-top: 12px;">Нет данных</div>
-                </div>
-            }
-        </div>
-
     </div>
-}
-else
-{
-    <!-- ПК ВЕРСИЯ -->
-    <RadzenCard Style="padding: 20px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <RadzenText Tag="Tag.H1" TextStyle="TextStyle.H6">Планирование технического обслуживания</RadzenText>
-        </div>
 
-        <!-- Фильтры -->
-        <div class="filters-desktop">
-            <div class="filters-desktop">
-                <RadzenDropDown @bind-Value="@selectedPeriod"
-                                Data="@periods"
-                                Style="width: 180px;"
-                                Placeholder="Период" />
+    <!-- Фильтры -->
+    <div class="filters-row">
+        <RadzenDropDown @bind-Value="@selectedPeriod"
+                        Data="@periods"
+                        Placeholder="Период" />
+        <RadzenDropDown @bind-Value="@selectedStatus"
+                        Data="@statuses"
+                        Placeholder="Все статусы" />
+        <RadzenButton Text="Применить" Icon="filter_list" ButtonStyle="ButtonStyle.Primary" Click="@ApplyFilters" />
+        <RadzenButton Text="Сбросить" Icon="refresh" ButtonStyle="ButtonStyle.Secondary" Click="@ResetFilters" />
+    </div>
 
-                <RadzenDropDown @bind-Value="@selectedStatus"
-                                Data="@statuses"
-                                Style="width: 180px;"
-                                Placeholder="Все статусы" />
-
-                <RadzenButton Text="Применить" Icon="filter_list" ButtonStyle="ButtonStyle.Primary"
-                              Click="@ApplyFilters" />
-                <RadzenButton Text="Сбросить" Icon="refresh" ButtonStyle="ButtonStyle.Primary"
-                              Click="@ResetFilters" />
+    <!-- Режим: Карточки -->
+    @if (viewMode == "cards")
+    {
+        if (filteredMaintenances.Any())
+        {
+            <div class="cards-grid">
+                @foreach (var item in paginatedItems)
+                {
+                    <RadzenCard Style="cursor: pointer; padding: 0; border-radius: 12px; overflow: hidden;" @onclick="() => OpenDetails(item)">
+                        <div class="card-header">
+                            <div class="card-title-info">
+                                <div class="card-title">@item.Equipment?.Name</div>
+                                <div class="card-location">
+                                    <RadzenIcon Icon="location_on" Style="font-size: 12px; margin-right: 2px;" />
+                                    @item.Equipment?.Location
+                                </div>
+                            </div>
+                            <div class="card-status-badge @GetStatusClass(item.Status)">
+                                @item.Status
+                            </div>
+                        </div>
+                        
+                        <div class="card-body">
+                            <div class="card-row">
+                                <span class="row-label">🔧 Тип ТО</span>
+                                <span class="row-value">@item.MaintenanceType</span>
+                            </div>
+                            <div class="card-row">
+                                <span class="row-label">📅 Плановая дата</span>
+                                <span class="row-value">@item.PlannedDate.ToString("dd.MM.yyyy")</span>
+                            </div>
+                            <div class="card-row">
+                                <span class="row-label">👤 Ответственный</span>
+                                <span class="row-value">@item.Responsible?.FullName</span>
+                            </div>
+                        </div>
+                        
+                        <div class="card-footer" @onclick:stopPropagation="true">
+                            <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                          Tooltip="Редактировать" Click="@(() => EditMaintenance(item))" />
+                            @if (item.Status != "Выполнено")
+                            {
+                                <RadzenButton Icon="check_circle" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                              Tooltip="Отметить выполненным" Click="@(() => MarkCompleted(item))" />
+                            }
+                        </div>
+                    </RadzenCard>
+                }
             </div>
-
-            <div>
-                <!-- Кнопка добавления -->
-                <div style="text-align: right;">
-                    <RadzenButton Text="Добавить плановое ТО" Icon="add" ButtonStyle="ButtonStyle.Primary"
-                                  Click="@AddMaintenance" />
-                </div>
+            
+            <!-- RadzenPager для карточек -->
+            <RadzenPager Count="@totalItems"
+                         PageSize="@pageSize"
+                         PageNumbersCount="5"
+                         ShowPagingSummary="true"
+                         PageSizeOptions="@pageSizeOptions"
+                         PageSizeText="записей на странице"
+                         PagingSummaryFormat="Страница {0} из {1} (всего {2} записей)"
+                         PageSizeChanged="@((int value) => OnPageSizeChanged(value))"
+                         PageChanged="@((PagerEventArgs args) => OnPageChanged(args))"
+                         Style="margin-top: 20px;" />
+        }
+        else
+        {
+            <div class="empty-state">
+                <RadzenIcon Icon="event_busy" Style="font-size: 64px; color: #ccc;" />
+                <div style="margin-top: 16px;">Нет данных</div>
+                <RadzenButton Text="Добавить плановое ТО" Icon="add" ButtonStyle="ButtonStyle.Primary" 
+                              Click="@AddMaintenance" Style="margin-top: 16px;" />
             </div>
-        </div>
+        }
+    }
 
-
-        <!-- Таблица -->
-        <div class="desktop-view">
-            <RadzenDataGrid Data="@filteredMaintenances"
+    <!-- Режим: Таблица -->
+    @if (viewMode == "table")
+    {
+        if (filteredMaintenances.Any())
+        {
+            <RadzenDataGrid Data="@filteredMaintenances" 
                             TItem="MaintenancePlan"
                             AllowPaging="true"
-                            PageSize="10"
+                            PageSize="@pageSize"
                             AllowSorting="true"
-                            AllowFiltering="true"
-                            AllowAlternatingRows="false"
+                            PagerPosition="PagerPosition.Bottom"
+                            ShowPagingSummary="true"
+                            PageSizeText="записей на странице"
+                            PagingSummaryFormat="Страница {0} из {1} (всего {2} записей)"
+                            PageSizeOptions="@pageSizeOptions"
                             RowClick="@(args => OpenDetails(args.Data))"
-                            RowRender="@(args => args.Attributes.Add("style", "cursor: pointer;"))"
-                            FilterText="Фильтр"
-                            AndOperatorText="И"
-                            OrOperatorText="ИЛИ"
-                            ApplyFilterText="Применить"
-                            ClearFilterText="Очистить"
-                            EqualsText="Равно"
-                            NotEqualsText="Не равно"
-                            ContainsText="Содержит"
-                            DoesNotContainText="Не содержит"
-                            StartsWithText="Начинается с"
-                            EndsWithText="Заканчивается на"
-                            LessThanText="Меньше"
-                            LessThanOrEqualsText="Меньше или равно"
-                            GreaterThanText="Больше"
-                            GreaterThanOrEqualsText="Больше или равно"
-                            IsNullText="Пусто"
-                            IsNotNullText="Не пусто">
-
+                            Style="margin-top: 0;
+                                   border-radius: 12px;
+                                   overflow: hidden;">
+                
                 <Columns>
-                    <RadzenDataGridColumn TItem="MaintenancePlan" Filterable="false" Property="Id" Title="ID" Width="50px" />
+                    <RadzenDataGridColumn TItem="MaintenancePlan" Property="Id" Title="ID" Width="80px" />
                     <RadzenDataGridColumn TItem="MaintenancePlan" Property="Equipment.Name" Title="Оборудование" />
+                    <RadzenDataGridColumn TItem="MaintenancePlan" Property="Equipment.Location" Title="Расположение" />
                     <RadzenDataGridColumn TItem="MaintenancePlan" Property="MaintenanceType" Title="Тип ТО" />
-                    <RadzenDataGridColumn TItem="MaintenancePlan" Property="PlannedDate" Title="Плановая дата" FormatString="{0:dd.MM.yyyy HH:mm}" />
-                    <RadzenDataGridColumn TItem="MaintenancePlan" Property="Status" Title="Статус" />
+                    <RadzenDataGridColumn TItem="MaintenancePlan" Property="PlannedDate" Title="Плановая дата" FormatString="{0:dd.MM.yyyy}" />
+                    <RadzenDataGridColumn TItem="MaintenancePlan" Property="Status" Title="Статус">
+                        <Template Context="item">
+                            <span class="status-badge @GetStatusClass(item.Status)">@item.Status</span>
+                        </Template>
+                    </RadzenDataGridColumn>
                     <RadzenDataGridColumn TItem="MaintenancePlan" Property="Responsible.FullName" Title="Ответственный" />
+                    <RadzenDataGridColumn TItem="MaintenancePlan" Title="Действия" Width="100px">
+                        <Template Context="item">
+                            <div class="table-actions" @onclick:stopPropagation="true">
+                                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                              Tooltip="Редактировать" Click="@(() => EditMaintenance(item))" />
+                                @if (item.Status != "Выполнено")
+                                {
+                                    <RadzenButton Icon="check_circle" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                                  Tooltip="Отметить выполненным" Click="@(() => MarkCompleted(item))" />
+                                }
+                            </div>
+                        </Template>
+                    </RadzenDataGridColumn>
                 </Columns>
             </RadzenDataGrid>
-        </div>
-
-    </RadzenCard>
-    <style>
-        .rz-data-grid .rz-grid-table tbody tr:hover {
-            background-color: #e3f2fd !important;
-            transition: background-color 0.2s ease;
         }
-    </style>
-}
-
-<link rel="stylesheet" href="css/maintenance.css" />
+        else
+        {
+            <div class="empty-state">
+                <RadzenIcon Icon="event_busy" Style="font-size: 64px; color: #ccc;" />
+                <div style="margin-top: 16px;">Нет данных</div>
+                <RadzenButton Text="Добавить плановое ТО" Icon="add" ButtonStyle="ButtonStyle.Primary" 
+                              Click="@AddMaintenance" Style="margin-top: 16px;" />
+            </div>
+        }
+    }
+</div>
 
 @code {
     private string selectedPeriod = "Все";
     private string selectedStatus = "Все";
+    private string viewMode = "cards";
+
+    // Пагинация
+    private int currentPageIndex = 0;
+    private int pageSize = 12;
+    private int totalItems = 0;
+    private List<int> pageSizeOptions = new() { 12, 24, 48, 96 };
 
     private List<string> periods = new() { "Все", "Эта неделя", "Следующая неделя", "Этот месяц", "Следующий месяц", "Квартал" };
     private List<string> statuses = new() { "Все", "Запланировано", "Выполнено", "Просрочено", "Отменено" };
 
     private List<MaintenancePlan> maintenances = new();
-    private bool isLoading = true;
+    private List<MaintenancePlan> filteredMaintenances = new();
+    private List<MaintenancePlan> paginatedItems = new();
 
     protected override async Task OnInitializedAsync()
     {
         await LoadData();
-        filteredMaintenances = maintenances.ToList();
+    }
+
+    private void SetViewMode(string mode)
+    {
+        viewMode = mode;
+        StateHasChanged();
     }
 
     private async Task LoadData()
     {
-        isLoading = true;
         maintenances = await DataService.GetMaintenancePlansAsync();
         ApplyFilters();
-        isLoading = false;
         StateHasChanged();
     }
-
-    private List<MaintenancePlan> filteredMaintenances = new();
 
     private void ApplyFilters()
     {
         var query = maintenances.AsEnumerable();
 
         if (selectedStatus != "Все")
-        {
             query = query.Where(m => m.Status == selectedStatus);
-        }
 
         if (selectedPeriod != "Все")
         {
             var today = DateTime.Today;
-            var startDate = today;
-            var endDate = today.AddYears(100);
+            DateTime startDate, endDate;
 
             switch (selectedPeriod)
             {
@@ -238,25 +240,55 @@ else
                     startDate = new DateTime(today.Year, quarter * 3 + 1, 1);
                     endDate = startDate.AddMonths(3).AddDays(-1);
                     break;
+                default:
+                    startDate = today;
+                    endDate = today.AddYears(100);
+                    break;
             }
 
             query = query.Where(m => m.PlannedDate.Date >= startDate && m.PlannedDate.Date <= endDate);
         }
 
-        filteredMaintenances = query.ToList();
+        filteredMaintenances = query.OrderBy(m => m.PlannedDate).ToList();
+        totalItems = filteredMaintenances.Count;
+        
+        currentPageIndex = 0;
+        UpdatePagination();
+        
         StateHasChanged();
     }
 
-    // Метод для сброса фильтров
+    private void UpdatePagination()
+    {
+        paginatedItems = filteredMaintenances
+            .Skip(currentPageIndex * pageSize)
+            .Take(pageSize)
+            .ToList();
+    }
+
+    private void OnPageChanged(PagerEventArgs args)
+    {
+        currentPageIndex = args.PageIndex;
+        UpdatePagination();
+        StateHasChanged();
+    }
+
+    private void OnPageSizeChanged(int value)
+    {
+        pageSize = value;
+        currentPageIndex = 0;
+        UpdatePagination();
+        StateHasChanged();
+    }
+
     private void ResetFilters()
     {
         selectedPeriod = "Все";
         selectedStatus = "Все";
-        filteredMaintenances = maintenances.ToList();
-        StateHasChanged();
+        currentPageIndex = 0;
+        ApplyFilters();
     }
 
-    // Метод для получения CSS класса в зависимости от статуса
     private string GetStatusClass(string status) => status switch
     {
         "Запланировано" => "status-Запланировано",
@@ -266,40 +298,28 @@ else
         _ => ""
     };
 
-    // Метод для открытия диалога с деталями ТО
     private async Task OpenDetails(MaintenancePlan plan)
     {
         await DialogService.OpenAsync<MaintenanceDetailsDialog>(
             $"ТО #{plan.Id}",
-            // Передаем план ТО и коллбек для обновления данных после удаления
-            new Dictionary<string, object?> { { "Maintenance", plan }, { "OnDeleted", EventCallback.Factory.Create(this, OnMaintenanceDeleted) } },
+            new Dictionary<string, object?> { { "Maintenance", plan } },
             new DialogOptions { Width = "550px", Height = "auto" }
         );
     }
 
-    // Метод для обновления данных после удаления ТО
-    private async Task OnMaintenanceDeleted()
-    {
-        await LoadData();
-        StateHasChanged();
-    }
-
-    private async Task EditMaintenance(MaintenancePlan plan)
+    private void EditMaintenance(MaintenancePlan plan)
     {
         Navigation.NavigateTo($"/maintenances/edit/{plan.Id}");
     }
 
-    // Метод для отметки ТО как выполненного
     private async Task MarkCompleted(MaintenancePlan plan)
     {
         var confirm = await DialogService.Confirm($"Отметить как выполненное ТО \"{plan.MaintenanceType}\"?", "Подтверждение");
         if (confirm == true)
         {
             plan.Status = "Выполнено";
-            ApplyFilters();
             await DataService.UpdateMaintenancePlanAsync(plan);
             await LoadData();
-            await DialogService.Alert("Статус обновлён", "Успех");
         }
     }
 
