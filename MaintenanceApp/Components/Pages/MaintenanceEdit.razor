@@ -294,6 +294,14 @@ else
 
         try
         {
+            if (Maintenance.PlannedDate < DateTime.Now)
+            {
+                var confirm = await DialogService.Confirm("Плановая дата в прошлом. Вы уверены, что хотите сохранить?", "Подтверждение");
+                if (!confirm.HasValue || !confirm.Value)
+                {
+                    return; // Пользователь отменил сохранение
+                }
+            }
             if (IsAddMode)
             {
                 await DataService.AddMaintenancePlanAsync(Maintenance);

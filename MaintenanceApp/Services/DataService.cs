@@ -91,6 +91,16 @@ namespace MaintenanceApp.Services
 
         }
 
+        public async Task DeleteMaintenancePlanAsync(int id)
+        {
+            var plan = await _context.MaintenancePlans.FindAsync(id);
+            if (plan != null)
+            {
+                _context.MaintenancePlans.Remove(plan);
+                await _context.SaveChangesAsync();
+            }
+        }
+
         public async Task DeleteMaintenancePlanAsync(MaintenancePlan plan)
         {
             _context.MaintenancePlans.Remove(plan);

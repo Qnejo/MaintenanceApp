@@ -54,7 +54,7 @@
                     <div class="card-info">
                         <div class="info-row">
                             <span class="info-label">Плановая дата:</span>
-                            <span class="info-value">@item.PlannedDate.ToString("dd.MM.yyyy")</span>
+                            <span class="info-value">@item.PlannedDate.ToString("dd.MM.yyyy HH:mm")</span>
                         </div>
                         <div class="info-row">
                             <span class="info-label">Статус:</span>
@@ -155,7 +155,7 @@ else
                     <RadzenDataGridColumn TItem="MaintenancePlan" Filterable="false" Property="Id" Title="ID" Width="50px" />
                     <RadzenDataGridColumn TItem="MaintenancePlan" Property="Equipment.Name" Title="Оборудование" />
                     <RadzenDataGridColumn TItem="MaintenancePlan" Property="MaintenanceType" Title="Тип ТО" />
-                    <RadzenDataGridColumn TItem="MaintenancePlan" Property="PlannedDate" Title="Плановая дата" FormatString="{0:dd.MM.yyyy}" />
+                    <RadzenDataGridColumn TItem="MaintenancePlan" Property="PlannedDate" Title="Плановая дата" FormatString="{0:dd.MM.yyyy HH:mm}" />
                     <RadzenDataGridColumn TItem="MaintenancePlan" Property="Status" Title="Статус" />
                     <RadzenDataGridColumn TItem="MaintenancePlan" Property="Responsible.FullName" Title="Ответственный" />
                 </Columns>
@@ -271,9 +271,17 @@ else
     {
         await DialogService.OpenAsync<MaintenanceDetailsDialog>(
             $"ТО #{plan.Id}",
-            new Dictionary<string, object?> { { "Maintenance", plan } },
+            // Передаем план ТО и коллбек для обновления данных после удаления
+            new Dictionary<string, object?> { { "Maintenance", plan }, { "OnDeleted", EventCallback.Factory.Create(this, OnMaintenanceDeleted) } },
             new DialogOptions { Width = "550px", Height = "auto" }
         );
+    }
+
+    // Метод для обновления данных после удаления ТО
+    private async Task OnMaintenanceDeleted()
+    {
+        await LoadData();
+        StateHasChanged();
     }
 
     private async Task EditMaintenance(MaintenancePlan plan)

@@ -26,6 +26,15 @@
             </div>
         </div>
 
+        <!-- Расположение -->
+        <div class="info-item">
+            <div class="info-label">Расположение</div>
+            <div class="info-value">
+                <RadzenIcon Icon="location_on" Style="font-size: 14px; margin-right: 4px; color: #1976d2;" />
+                @Maintenance.Equipment?.Location
+            </div>
+        </div>
+
         <!-- Тип ТО -->
         <div class="info-item">
             <div class="info-label">Тип ТО</div>
@@ -39,7 +48,7 @@
             <div class="info-label">Плановая дата</div>
             <div class="info-value">
                 <RadzenIcon Icon="calendar_today" Style="font-size: 14px; margin-right: 4px; color: #666;" />
-                @Maintenance.PlannedDate.ToString("dd.MM.yyyy")
+                @Maintenance.PlannedDate.ToString("dd.MM.yyyy HH:mm")
             </div>
         </div>
 
@@ -99,13 +108,21 @@
         <div class="additional-label">Дополнительно</div>
         <div class="additional-row">
             <span class="additional-key">Создано:</span>
-            <span class="additional-value">@Maintenance.CreatedAt.ToString("dd.MM.yyyy")</span>
+            <span class="additional-value">@Maintenance.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
         </div>
+        @if (Maintenance.UpdatedAt != null)
+        {
+            <div class="additional-row">
+                <span class="additional-key">Обновлено:</span>
+                <span class="additional-value">@Maintenance.UpdatedAt?.ToString("dd.MM.yyyy HH:mm")</span>
+            </div>
+        }
+
         @if (Maintenance.CompletedDate != null)
         {
             <div class="additional-row">
                 <span class="additional-key">Выполнено:</span>
-                <span class="additional-value">@Maintenance.CompletedDate?.ToString("dd.MM.yyyy")</span>
+                <span class="additional-value">@Maintenance.CompletedDate?.ToString("dd.MM.yyyy HH:mm")</span>
             </div>
         }
     </div>
@@ -113,7 +130,7 @@
     <!-- Кнопки действий -->
     <div class="dialog-actions">
         <RadzenButton Text="Удалить" Icon="delete" ButtonStyle="ButtonStyle.Danger"
-                      Click="@(() => DialogService.Close(null))" />
+                      Click="@DeleteSelected" />
         <RadzenButton Text="Редактировать" Icon="edit" ButtonStyle="ButtonStyle.Primary"
                       Click="@EditSelected" />
         @if (Maintenance.Status != "Выполнено")
@@ -204,6 +221,7 @@
         text-align: right;
         flex: 1;
         word-break: break-word;
+        width: 100%;
     }
 
     .description-text {
@@ -344,6 +362,9 @@
     public MaintenancePlan Maintenance { get; set; } = new();
 
     [Parameter]
+    public EventCallback OnDeleted { get; set; }
+
+    [Parameter]
     public EventCallback<MaintenancePlan> EditRequested { get; set; }
 
     [Parameter]
@@ -353,5 +374,25 @@
     {
         DialogService.Close();
         Navigation.NavigateTo($"/maintenances/edit/{Maintenance.Id}");
+    }
+
+    private async Task DeleteSelected()
+    {
+        var confirm = await DialogService.Confirm("Вы уверены, что хотите удалить этот план ТО?", "Подтверждение", new ConfirmOptions() { OkButtonText = "Да", CancelButtonText = "Нет" });
+        if (confirm == true)
+        {
+            await DataService.DeleteMaintenancePlanAsync(Maintenance.Id);
+            DialogService.Close();
+
+            // Если есть делегат для обработки удаления, вызываем его, иначе просто обновляем страницу
+            if (OnDeleted.HasDelegate)
+            {
+                await OnDeleted.InvokeAsync();
+            }
+            else
+            {
+                Navigation.NavigateTo("/maintenances", forceLoad: true);
+            }
+        }
     }
 }
