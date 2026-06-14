@@ -304,7 +304,11 @@
         await DialogService.OpenAsync<UserDetailsDialog>(
             $"Пользователь: {user.FullName}",
             new Dictionary<string, object?> { { "User", user } },
-            new DialogOptions { Width = "500px", Height = "auto" }
+            new DialogOptions { Width = "550px", 
+            Height = "auto",
+            Resizable = false,
+            Draggable = false,
+            Style = "max-height: 90vh; overflow: hidden;" }
         );
     }
 }

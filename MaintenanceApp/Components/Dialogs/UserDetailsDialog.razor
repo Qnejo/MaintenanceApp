@@ -1,5 +1,192 @@
-﻿<h3>UserDetailsDialog</h3>
+﻿@using MaintenanceApp.Data.Models
+@inject DialogService DialogService
+@inject NavigationManager Navigation
+@inject Services.DataService DataService
+
+<link rel="stylesheet" href="css/dialogs.css" />
+
+<div class="dialog-container">
+    <!-- Заголовок с иконкой -->
+    <div class="dialog-header">
+        <div class="header-icon">
+            <RadzenIcon Icon="account_circle" Style="font-size: 24px; color: #1976d2;" />
+        </div>
+        <div class="header-text">
+            <div class="header-title">Пользователь</div>
+            <div class="header-subtitle">@User.FullName</div>
+        </div>
+    </div>
+
+    <!-- Информация -->
+    <div class="info-grid">
+        <!-- Email -->
+        <div class="info-item">
+            <div class="info-label">Email</div>
+            <div class="info-value">
+                <RadzenIcon Icon="email" Style="font-size: 12px; margin-right: 4px; color: #666;" />
+                @User.Email
+            </div>
+        </div>
+
+        <!-- Роль -->
+        <div class="info-item">
+            <div class="info-label">Роль</div>
+            <div class="info-value">
+                <span class="role-badge @GetRoleClass(User.Role)">@User.Role</span>
+            </div>
+        </div>
+
+        <!-- Статус -->
+        <div class="info-item">
+            <div class="info-label">Статус</div>
+            <div class="info-value">
+                @if (User.IsActive)
+                {
+                    <span class="status-badge status-active">
+                        <RadzenIcon Icon="check_circle" Style="font-size: 11px; margin-right: 4px;" />
+                        Активен
+                    </span>
+                }
+                else
+                {
+                    <span class="status-badge status-inactive">
+                        <RadzenIcon Icon="block" Style="font-size: 11px; margin-right: 4px;" />
+                        Заблокирован
+                    </span>
+                }
+            </div>
+        </div>
+
+        <!-- Отдел -->
+        @if (!string.IsNullOrEmpty(User.Department))
+        {
+            <div class="info-item">
+                <div class="info-label">Отдел</div>
+                <div class="info-value">
+                    <RadzenIcon Icon="business" Style="font-size: 12px; margin-right: 4px; color: #666;" />
+                    @User.Department
+                </div>
+            </div>
+        }
+
+        <!-- Телефон -->
+        @if (!string.IsNullOrEmpty(User.Phone))
+        {
+            <div class="info-item">
+                <div class="info-label">Телефон</div>
+                <div class="info-value">
+                    <RadzenIcon Icon="phone" Style="font-size: 12px; margin-right: 4px; color: #666;" />
+                    @User.Phone
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Дополнительная информация -->
+    <div class="additional-info">
+        <div class="additional-label">Дополнительно</div>
+        @if (User.LastLogin != null)
+        {
+            <div class="additional-row">
+                <span class="additional-key">Последний вход:</span>
+                <span class="additional-value">@User.LastLogin?.ToString("dd.MM.yyyy HH:mm")</span>
+            </div>
+        }
+        <div class="additional-row">
+            <span class="additional-key">Дата регистрации:</span>
+            <span class="additional-value">@User.CreatedAt.ToString("dd.MM.yyyy HH:mm")</span>
+        </div>
+    </div>
+
+    <!-- Кнопки действий -->
+    <div class="dialog-actions">
+        <RadzenButton Text="Удалить" Icon="delete" ButtonStyle="ButtonStyle.Danger"
+                      Click="@DeleteSelected" />
+        <RadzenButton Text="Редактировать" Icon="edit" ButtonStyle="ButtonStyle.Primary"
+                      Click="@EditSelected" />
+        @if (!User.IsActive)
+        {
+            <RadzenButton Text="Активировать" Icon="check_circle" ButtonStyle="ButtonStyle.Success"
+                          Click="@(() => ToggleUserStatus(true))" />
+        }
+        else
+        {
+            <RadzenButton Text="Заблокировать" Icon="block" ButtonStyle="ButtonStyle.Warning"
+                          Click="@(() => ToggleUserStatus(false))" />
+        }
+    </div>
+</div>
 
 @code {
+    [Parameter]
+    public User User { get; set; } = new();
 
+    [Parameter]
+    public EventCallback OnDeleted { get; set; }
+
+    [Parameter]
+    public EventCallback OnStatusChanged { get; set; }
+
+    private string GetRoleClass(string role)
+    {
+        return role?.ToLower() switch
+        {
+            "администратор" or "administrator" or "admin" => "role-admin",
+            "инженер" or "engineer" => "role-engineer",
+            "мастер" or "master" => "role-master",
+            "оператор" or "operator" => "role-operator",
+            _ => "role-operator"
+        };
+    }
+
+    private async Task EditSelected()
+    {
+        DialogService.Close();
+        Navigation.NavigateTo($"/users/edit/{User.Id}");
+    }
+
+    private async Task DeleteSelected()
+    {
+        var confirm = await DialogService.Confirm(
+            $"Вы уверены, что хотите удалить пользователя \"{User.FullName}\"?",
+            "Подтверждение",
+            new ConfirmOptions() { OkButtonText = "Да", CancelButtonText = "Нет" });
+
+        if (confirm == true)
+        {
+            await DataService.DeleteUserAsync(User);
+            DialogService.Close();
+
+            if (OnDeleted.HasDelegate)
+            {
+                await OnDeleted.InvokeAsync();
+            }
+            else
+            {
+                Navigation.NavigateTo("/users", forceLoad: true);
+            }
+        }
+    }
+
+    private async Task ToggleUserStatus(bool activate)
+    {
+        string action = activate ? "активировать" : "заблокировать";
+        var confirm = await DialogService.Confirm(
+            $"Вы уверены, что хотите {action} пользователя \"{User.FullName}\"?",
+            "Подтверждение",
+            new ConfirmOptions() { OkButtonText = "Да", CancelButtonText = "Нет" });
+
+        if (confirm == true)
+        {
+            User.IsActive = activate;
+            await DataService.UpdateUserAsync(User);
+
+            if (OnStatusChanged.HasDelegate)
+            {
+                await OnStatusChanged.InvokeAsync();
+            }
+
+            DialogService.Close();
+        }
+    }
 }

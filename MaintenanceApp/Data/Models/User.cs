@@ -43,7 +43,7 @@ namespace MaintenanceApp.Data.Models
         public DateTime? LastLogin { get; set; }     // Дата последнего входа
 
         [Display(Name = "Дата блокировки")]
-        public DateTime? BlockedAt { get; set; }     // Дата блокировки (null, если не заблокирован)}
+        public DateTime? BlockedAt { get; set; }     // Дата блокировки (null, если не заблокирован)
 
         public bool IsActive { get; set; }            // Активен
     }

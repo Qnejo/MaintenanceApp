@@ -1,3 +1,7 @@
+.rz-grid-table tbody tr:hover > td {
+    background-color: #e3f2fd !important; /* Цвет фона при наведении */
+    cursor: pointer; /* Меняем курсор на "руку" */
+}
 /* Общие стили */
 .page-container {
     padding: 20px;

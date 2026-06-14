@@ -1,0 +1,339 @@
+﻿@page "/users/edit/{Id:int}"
+@page "/users/add"
+@using MaintenanceApp.Data.Models
+@inject DialogService DialogService
+@inject NavigationManager Navigation
+@inject Services.DeviceService DeviceService
+@inject Services.DataService DataService
+
+@if (DeviceService.IsMobile)
+{
+    <!-- МОБИЛЬНАЯ ВЕРСИЯ -->
+    <div style="padding: 16px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <RadzenText Tag="Tag.H1" TextStyle="TextStyle.H6">
+                @(IsAddMode ? "Добавление пользователя" : $"Редактирование: {User.FullName}")
+            </RadzenText>
+            <RadzenButton Icon="close" ButtonStyle="ButtonStyle.Light"
+                          Size="ButtonSize.Small" Click="@(() => Navigation.NavigateTo("/users"))" />
+        </div>
+
+        <RadzenCard Style="margin-bottom: 15px;">
+            <RadzenText Tag="Tag.H6" TextStyle="TextStyle.Subtitle1">
+                Данные для входа
+            </RadzenText>
+            <div class="form-field @(errors.ContainsKey(nameof(User.Username)) ? "has-error" : "")">
+                <RadzenLabel Text="Логин *" />
+                <RadzenTextBox @bind-Value="@User.Username"
+                               Style="width: 100%;"
+                               Placeholder="Введите логин" />
+                @if (errors.ContainsKey(nameof(User.Username)))
+                {
+                    <div class="error-message">@errors[nameof(User.Username)]</div>
+                }
+            </div>
+
+            <div class="form-field @(errors.ContainsKey(nameof(User.PasswordHash)) ? "has-error" : "")">
+                <RadzenLabel Text="Пароль *" />
+                <RadzenTextBox @bind-Value="@User.PasswordHash"
+                               Style="width: 100%;"
+                               Placeholder="Введите пароль" />
+                @if (errors.ContainsKey(nameof(User.PasswordHash)))
+                {
+                    <div class="error-message">@errors[nameof(User.PasswordHash)]</div>
+                }
+            </div>
+        </RadzenCard>
+
+        <RadzenCard>
+            <RadzenText Tag="Tag.H6" TextStyle="TextStyle.Subtitle1">
+                Справочные данные
+            </RadzenText>
+            <div class="form-field @(errors.ContainsKey(nameof(User.FullName)) ? "has-error" : "")">
+                <RadzenLabel Text="ФИО *" />
+                <RadzenTextBox @bind-Value="@User.FullName"
+                               Style="width: 100%;"
+                               Placeholder="Введите ФИО" />
+                @if (errors.ContainsKey(nameof(User.FullName)))
+                {
+                    <div class="error-message">@errors[nameof(User.FullName)]</div>
+                }
+            </div>
+
+            <div class="form-field @(errors.ContainsKey(nameof(User.Email)) ? "has-error" : "")">
+                <RadzenLabel Text="Email *" />
+                <RadzenTextBox @bind-Value="@User.Email"
+                               Style="width: 100%;"
+                               Placeholder="Введите email" />
+                @if (errors.ContainsKey(nameof(User.Email)))
+                {
+                    <div class="error-message">@errors[nameof(User.Email)]</div>
+                }
+            </div>
+
+            <div class="form-field @(errors.ContainsKey(nameof(User.Phone)) ? "has-error" : "")">
+                <RadzenLabel Text="Телефон *" />
+                <RadzenTextBox @bind-Value="@User.Phone"
+                               Style="width: 100%;"
+                               Placeholder="Введите телефон" />
+                @if (errors.ContainsKey(nameof(User.Phone)))
+                {
+                    <div class="error-message">@errors[nameof(User.Phone)]</div>
+                }
+            </div>
+
+            <div class="form-field @(errors.ContainsKey(nameof(User.Department)) ? "has-error" : "")">
+                <RadzenLabel Text="Номер отдела *" />
+                <RadzenTextBox @bind-Value="@User.Department"
+                               Style="width: 100%;"
+                               Placeholder="Введите номер отдела" />
+                @if (errors.ContainsKey(nameof(User.Department)))
+                {
+                    <div class="error-message">@errors[nameof(User.Department)]</div>
+                }
+            </div>
+        </RadzenCard>
+
+        <div class="form-actions">
+            <RadzenButton Text="Отмена" Icon="close" ButtonStyle="ButtonStyle.Primary"
+                          Click="@(() => Navigation.NavigateTo("/users"))" />
+            <RadzenButton Text="Сохранить" Icon="save" ButtonStyle="ButtonStyle.Primary"
+                          Click="@OnSave" />
+        </div>
+    </div>
+}
+else
+{
+    <!-- ПК ВЕРСИЯ -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <RadzenText Tag="Tag.H1" TextStyle="TextStyle.H6">
+            @(IsAddMode ? "Добавление пользователя" : $"Редактирование: {User.FullName}")
+        </RadzenText>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div>
+            <RadzenCard Style="margin-bottom: 15px">
+                <RadzenText Tag="Tag.H6" TextStyle="TextStyle.Subtitle1">
+                    Данные для входа
+                </RadzenText>
+
+                <div class="form-field @(errors.ContainsKey(nameof(User.Username)) ? "has-error" : "")">
+                    <RadzenLabel Text="Логин *" />
+                    <RadzenTextBox @bind-Value="@User.Username"
+                                   Style="width: 100%;"
+                                   Placeholder="Введите логин" />
+                    @if (errors.ContainsKey(nameof(User.Username)))
+                    {
+                        <div class="error-message">@errors[nameof(User.Username)]</div>
+                    }
+                </div>
+
+                <div class="form-field @(errors.ContainsKey(nameof(User.PasswordHash)) ? "has-error" : "")">
+                    <RadzenLabel Text="Пароль *" />
+                    <RadzenTextBox @bind-Value="@User.PasswordHash"
+                                   Style="width: 100%;"
+                                   Placeholder="Введите пароль" />
+                    @if (errors.ContainsKey(nameof(User.PasswordHash)))
+                    {
+                        <div class="error-message">@errors[nameof(User.PasswordHash)]</div>
+                    }
+                </div>
+
+            </RadzenCard>
+        </div>
+        <div>
+            <RadzenCard>
+                <RadzenText Tag="Tag.H6" TextStyle="TextStyle.Subtitle1">
+                    Справочные данные
+                </RadzenText>
+                <div class="form-field @(errors.ContainsKey(nameof(User.FullName)) ? "has-error" : "")">
+                    <RadzenLabel Text="ФИО *" />
+                    <RadzenTextBox @bind-Value="@User.FullName"
+                                   Style="width: 100%;"
+                                   Placeholder="Введите ФИО" />
+                    @if (errors.ContainsKey(nameof(User.FullName)))
+                    {
+                        <div class="error-message">@errors[nameof(User.FullName)]</div>
+                    }
+                </div>
+
+                <div class="form-field @(errors.ContainsKey(nameof(User.Email)) ? "has-error" : "")">
+                    <RadzenLabel Text="Email *" />
+                    <RadzenTextBox @bind-Value="@User.Email"
+                                   Style="width: 100%;"
+                                   Placeholder="Введите email" />
+                    @if (errors.ContainsKey(nameof(User.Email)))
+                    {
+                        <div class="error-message">@errors[nameof(User.Email)]</div>
+                    }
+                </div>
+
+                <div class="form-field @(errors.ContainsKey(nameof(User.Phone)) ? "has-error" : "")">
+                    <RadzenLabel Text="Телефон *" />
+                    <RadzenTextBox @bind-Value="@User.Phone"
+                                   Style="width: 100%;"
+                                   Placeholder="Введите телефон" />
+                    @if (errors.ContainsKey(nameof(User.Phone)))
+                    {
+                        <div class="error-message">@errors[nameof(User.Phone)]</div>
+                    }
+                </div>
+
+                <div class="form-field @(errors.ContainsKey(nameof(User.Department)) ? "has-error" : "")">
+                    <RadzenLabel Text="Номер отдела *" />
+                    <RadzenTextBox @bind-Value="@User.Department"
+                                   Style="width: 100%;"
+                                   Placeholder="Введите номер отдела" />
+                    @if (errors.ContainsKey(nameof(User.Department)))
+                    {
+                        <div class="error-message">@errors[nameof(User.Department)]</div>
+                    }
+                </div>
+            </RadzenCard>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: flex-end; gap: 15px; margin-top: 20px;">
+        <RadzenButton Text="Отмена" Icon="close" ButtonStyle="ButtonStyle.Primary"
+                      Click="@(() => Navigation.NavigateTo("/users"))" />
+        <RadzenButton Text="Сохранить" Icon="save" ButtonStyle="ButtonStyle.Primary"
+                      Click="@OnSave" />
+    </div>
+}
+
+<style>
+    .form-field {
+        margin-bottom: 20px;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+        .form-actions .rz-button {
+            flex: 1;
+        }
+
+    /* Стили для ошибок валидации */
+    .has-error .rz-textbox,
+    .has-error .rz-dropdown,
+    .has-error .rz-datepicker {
+        border-color: #d32f2f !important;
+        box-shadow: 0 0 0 1px #d32f2f !important;
+    }
+
+    .error-message {
+        color: #d32f2f;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    @@media (min-width: 640px) {
+        .form-actions {
+            justify-content: flex-end;
+        }
+
+            .form-actions .rz-button {
+                flex: none;
+                min-width: 120px;
+            }
+    }
+
+    @@media (max-width: 767px) {
+        .form-field {
+            margin-bottom: 16px;
+        }
+    }
+</style>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private User User { get; set; } = new();
+    private bool IsAddMode => Id == 0;
+    private Dictionary<string, string> errors = new();
+
+    private List<Equipment> equipmentList = new();
+    private List<User> users = new();
+    private List<string> statuses = new() { "Запланировано", "Выполнено", "Просрочено", "Отменено" };
+
+    protected override async Task OnInitializedAsync()
+    {
+        equipmentList = await DataService.GetEquipmentsAsync();
+        users = await DataService.GetUsersAsync();
+
+        if (IsAddMode)
+        {
+            User = new User
+            {
+                // Установите значения по умолчанию для нового пользователя
+            };
+        }
+        else
+        {
+            User = await DataService.GetUserByIdAsync(Id);
+            if (User == null)
+            {
+                await DialogService.Alert("Пользователь не найден", "Ошибка");
+                Navigation.NavigateTo("/users");
+            }
+        }
+    }
+
+    private async Task OnSave()
+    {
+        // Очищаем предыдущие ошибки
+        errors.Clear();
+
+        // Проверка полей
+        if (string.IsNullOrWhiteSpace(User.PasswordHash))
+            errors[nameof(User.PasswordHash)] = "Пароль обязателен";
+
+        if (string.IsNullOrWhiteSpace(User.Username))
+            errors[nameof(User.Username)] = "Логин обязателен";
+
+        if (string.IsNullOrWhiteSpace(User.FullName))
+            errors[nameof(User.FullName)] = "ФИО обязательно";
+
+        if (string.IsNullOrWhiteSpace(User.Email))
+            errors[nameof(User.Email)] = "Email обязателен";
+
+        if (string.IsNullOrWhiteSpace(User.Phone))
+            errors[nameof(User.Phone)] = "Телефон обязателен";
+
+        if (string.IsNullOrWhiteSpace(User.Department))
+            errors[nameof(User.Department)] = "Номер отдела обязателен";
+
+        // Если есть ошибки, показываем их на форме и не сохраняем
+        if (errors.Any())
+        {
+            StateHasChanged();
+            return;
+        }
+
+        try
+        {
+            if (IsAddMode)
+            {
+                await DataService.AddUserAsync(User);
+                await DialogService.Alert("Пользователь добавлен", "Успех");
+            }
+            else
+            {
+                await DataService.UpdateUserAsync(User);
+                await DialogService.Alert("Изменения сохранены", "Успех");
+            }
+
+            Navigation.NavigateTo("/users");
+        }
+        catch (Exception ex)
+        {
+            var errorDetail = ex.InnerException?.Message ?? ex.Message;
+            await DialogService.Alert($"Ошибка сохранения: {errorDetail}", "Ошибка");
+        }
+    }
+}
