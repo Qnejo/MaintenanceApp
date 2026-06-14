@@ -1,19 +1,24 @@
 ﻿using MaintenanceApp.Data.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace MaintenanceApp.Data.Database
 {
     public static class DbInitializer
     {
-        public static void Initialize(AppDbContext context)
+        public static async Task InitializeAsync(AppDbContext context)
         {
-            // Создаём БД, если её нет
-            context.Database.EnsureCreated();
+            await context.Database.EnsureCreatedAsync();
 
-            // Если в таблице Equipment есть данные, ничего не делаем
-            if (context.Equipment.Any())
-                return;
+            if (!await context.Equipment.AnyAsync())
+            {
+                var equipments = GetTestEquipments(context);
+                await context.Equipment.AddRangeAsync(equipments);
+                await context.SaveChangesAsync();
+            }
+        }
 
-
+        private static List<Equipment> GetTestEquipments(AppDbContext context)
+        {
             // Добавляем тестовые данные (только при первом запуске)
             var testEquipment = new List<Equipment>
             {
@@ -49,8 +54,8 @@ namespace MaintenanceApp.Data.Database
                 }
             };
 
-            context.Equipment.AddRange(testEquipment);
-            context.SaveChanges();
+            return testEquipment;
         }
+        
     }
 }
