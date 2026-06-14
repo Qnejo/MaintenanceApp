@@ -6,6 +6,7 @@
 @inject Services.DeviceService DeviceService
 @inject Services.DataService DataService
 @inject Services.AppSettingsService AppSettings
+@inject Services.AuthService AuthServices
 @inject IJSRuntime JS
 
 <link rel="stylesheet" href="css/users.css" />
@@ -138,12 +139,14 @@
                             PagingSummaryFormat="Страница {0} из {1} (всего {2} записей)"
                             PageSizeOptions="@pageSizeOptions"
                             RowClick="@(args => OpenDetails(args.Data))"
+                            AllowColumnResize="true"
                             Style="margin-top: 0;
                                    border-radius: 12px;
                                    overflow: hidden;">
                 
                 <Columns>
-                    <RadzenDataGridColumn TItem="User" Property="FullName" Title="ФИО" />
+                    <RadzenDataGridColumn TItem="User" Property="FullName" Title="ФИО">
+                    </RadzenDataGridColumn>
                     <RadzenDataGridColumn TItem="User" Property="Email" Title="Email" />
                     <RadzenDataGridColumn TItem="User" Property="Role" Title="Роль" />
                     <RadzenDataGridColumn TItem="User" Property="Department" Title="Отдел" />
@@ -162,12 +165,17 @@
                     </RadzenDataGridColumn>
                     <RadzenDataGridColumn TItem="User" Title="Действия" Width="100px">
                         <Template Context="data">
-                            <div class="table-actions" @onclick:stopPropagation="true">
+                            @if (!AuthServices.CheckIsMe(data.Id))
+                            {
                                 <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
                                               Tooltip="Редактировать" Click="@(() => EditUser(data))" />
                                 <RadzenButton Icon="delete" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
                                               Tooltip="Удалить" Click="@(() => DeleteUser(data))" />
-                            </div>
+                            }
+                            else
+                            {
+                                <span style="font-size: 12px; color: #888;">Это Вы</span>
+                            }
                         </Template>
                     </RadzenDataGridColumn>
                 </Columns>
@@ -302,7 +310,7 @@
     private async Task OpenDetails(User user)
     {
         await DialogService.OpenAsync<UserDetailsDialog>(
-            $"Пользователь: {user.FullName}",
+            $"Пользователь: #{user.Id}",
             new Dictionary<string, object?> { { "User", user } },
             new DialogOptions { Width = "550px", 
             Height = "auto",

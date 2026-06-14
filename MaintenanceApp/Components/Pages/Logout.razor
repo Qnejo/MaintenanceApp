@@ -1,0 +1,11 @@
+﻿@page "/logout"
+@inject NavigationManager Navigation
+@inject Services.AuthService AuthService
+
+@code {
+    protected override void OnInitialized()
+    {
+        AuthService.Logout();
+        Navigation.NavigateTo("/login", true);
+    }
+}

@@ -33,14 +33,14 @@
                 }
             </div>
 
-            <div class="form-field @(errors.ContainsKey(nameof(User.PasswordHash)) ? "has-error" : "")">
+            <div class="form-field @(errors.ContainsKey(nameof(User.Password)) ? "has-error" : "")">
                 <RadzenLabel Text="Пароль *" />
-                <RadzenTextBox @bind-Value="@User.PasswordHash"
+                <RadzenTextBox @bind-Value="@User.Password"
                                Style="width: 100%;"
                                Placeholder="Введите пароль" />
-                @if (errors.ContainsKey(nameof(User.PasswordHash)))
+                @if (errors.ContainsKey(nameof(User.Password)))
                 {
-                    <div class="error-message">@errors[nameof(User.PasswordHash)]</div>
+                    <div class="error-message">@errors[nameof(User.Password)]</div>
                 }
             </div>
         </RadzenCard>
@@ -129,14 +129,26 @@ else
                     }
                 </div>
 
-                <div class="form-field @(errors.ContainsKey(nameof(User.PasswordHash)) ? "has-error" : "")">
+                <div class="form-field @(errors.ContainsKey(nameof(User.Password)) ? "has-error" : "")">
                     <RadzenLabel Text="Пароль *" />
-                    <RadzenTextBox @bind-Value="@User.PasswordHash"
+                    <RadzenTextBox @bind-Value="@User.Password"
                                    Style="width: 100%;"
                                    Placeholder="Введите пароль" />
-                    @if (errors.ContainsKey(nameof(User.PasswordHash)))
+                    @if (errors.ContainsKey(nameof(User.Password)))
                     {
-                        <div class="error-message">@errors[nameof(User.PasswordHash)]</div>
+                        <div class="error-message">@errors[nameof(User.Password)]</div>
+                    }
+                </div>
+
+                <div class="form-field @(errors.ContainsKey(nameof(User.Role)) ? "has-error" : "")">
+                    <RadzenLabel Text="Роль *" />
+                    <RadzenDropDown @bind-Value="@User.Role"
+                                    Data="@roles"
+                                    Style="width: 100%;"
+                                    Placeholder="Выберите роль" />
+                    @if (errors.ContainsKey(nameof(User.Role)))
+                    {
+                        <div class="error-message">@errors[nameof(User.Role)]</div>
                     }
                 </div>
 
@@ -259,7 +271,7 @@ else
 
     private List<Equipment> equipmentList = new();
     private List<User> users = new();
-    private List<string> statuses = new() { "Запланировано", "Выполнено", "Просрочено", "Отменено" };
+    private List<string> roles = new() { "админ", "инженер", "оператор" };
 
     protected override async Task OnInitializedAsync()
     {
@@ -290,8 +302,8 @@ else
         errors.Clear();
 
         // Проверка полей
-        if (string.IsNullOrWhiteSpace(User.PasswordHash))
-            errors[nameof(User.PasswordHash)] = "Пароль обязателен";
+        if (string.IsNullOrWhiteSpace(User.Password))
+            errors[nameof(User.Password)] = "Пароль обязателен";
 
         if (string.IsNullOrWhiteSpace(User.Username))
             errors[nameof(User.Username)] = "Логин обязателен";

@@ -152,6 +152,11 @@ namespace MaintenanceApp.Services
             return await _context.Users.FindAsync(id);
         }
 
+        public async Task<User?> GetUserByUsernameAsync(string username)
+        {
+            return await _context.Users.FirstOrDefaultAsync(u => u.Username == username);
+        }
+
         public async Task AddUserAsync(User user)
         {
             await InitializeAsync();

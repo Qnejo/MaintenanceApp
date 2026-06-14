@@ -1,0 +1,49 @@
+﻿@page "/login"
+@inject NavigationManager Navigation
+@inject Services.AuthService AuthService
+
+<div style="display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f5f5f5;">
+    <RadzenCard Style="width: 100%; max-width: 400px; margin: 20px; padding: 32px;">
+        <div style="text-align: center; margin-bottom: 24px;">
+            <RadzenIcon Icon="precision_manufacturing" Style="font-size: 48px; color: #1976d2;" />
+            <RadzenText Tag="Tag.H3" TextStyle="TextStyle.H6">Система учёта оборудования</RadzenText>
+        </div>
+
+        <div class="form-field" style="margin-bottom: 16px;">
+            <RadzenLabel Text="Логин" />
+            <RadzenTextBox @bind-Value="@username" Style="width: 100%;" />
+        </div>
+
+        <div class="form-field" style="margin-bottom: 16px;">
+            <RadzenLabel Text="Пароль" />
+            <RadzenTextBox @bind-Value="@password" TextMode="TextBoxMode.Password" Style="width: 100%;" />
+        </div>
+
+        @if (!loginSuccess && triedLogin)
+        {
+            <RadzenText TextStyle="TextStyle.Caption" Style="color: red; text-align: center; margin-bottom: 16px;">
+                Неверный логин или пароль
+            </RadzenText>
+        }
+
+        <RadzenButton Text="Войти" ButtonStyle="ButtonStyle.Primary" Click="@HandleLogin" Style="width: 100%;" />
+    </RadzenCard>
+</div>
+
+@code {
+    private string username = "";
+    private string password = "";
+    private bool loginSuccess = true;
+    private bool triedLogin = false;
+
+    private async Task HandleLogin()
+    {
+        triedLogin = true;
+        loginSuccess = await AuthService.Login(username, password);
+
+        if (loginSuccess)
+        {
+            Navigation.NavigateTo("/", true);
+        }
+    }
+}

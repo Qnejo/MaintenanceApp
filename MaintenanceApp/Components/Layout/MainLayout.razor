@@ -1,77 +1,106 @@
 ﻿@inherits LayoutComponentBase
-@inject DialogService DialogService
-@inject Services.DeviceService DeviceService
-@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@inject Services.AuthService AuthService
 
-<RadzenComponents />
-
-<RadzenLayout style="position: relative;">
-    <RadzenHeader>
-        <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0" Style="width: 100%;">
-            <RadzenSidebarToggle Click="@(() => sidebarExpanded = !sidebarExpanded)" />
-            <RadzenLabel Text="Система управления техническим обслуживанием" />
-
-            <div style="margin-left: auto;"></div>  @* Толкаем профиль вправо *@
-
-            <RadzenProfileMenu>
-                <Template>
-                    <RadzenGravatar Email="user@example.com">
-                    </RadzenGravatar>
-                </Template>
-                <ChildContent>
-                    <RadzenProfileMenuItem Text="Настройки" Path="buttons" Icon="settings"></RadzenProfileMenuItem>
-                    <RadzenProfileMenuItem Text="Выход" Path="menu" Icon="logout"></RadzenProfileMenuItem>
-                </ChildContent>
-            </RadzenProfileMenu>
-        </RadzenStack>
-    </RadzenHeader>
-    <RadzenMediaQuery Query="(max-width: 768px)" Change=@OnMobileChange />
-    @if (isMobile)
+@{
+    // Простая проверка как в Flask (if not logged_in: redirect)
+    if (!AuthService.IsLoggedIn && !Navigation.Uri.Contains("/login"))
     {
-        <RadzenSidebar FullHeight="true" Responsive="false" @bind-Expanded="@sidebarExpanded" style="position: absolute; z-index: 3">
-            <RadzenStack AlignItems="AlignItems.End" class="rz-p-2">
-                <RadzenButton Icon="west" Variant="Variant.Text" ButtonStyle="ButtonStyle.Secondary" Click="@(() => sidebarExpanded = false)" />
+        Navigation.NavigateTo("/login", true);
+        return;
+    }
+}
+
+@if (AuthService.IsLoggedIn)
+{
+    <RadzenComponents />
+
+    <RadzenLayout style="position: relative;">
+        <RadzenHeader>
+            <RadzenStack Orientation="Orientation.Horizontal" AlignItems="AlignItems.Center" Gap="0" Style="width: 100%;">
+                <RadzenSidebarToggle Click="@(() => sidebarExpanded = !sidebarExpanded)" />
+                <RadzenLabel Text="Система управления техническим обслуживанием" />
+
+                <div style="margin-left: auto;"></div>
+
+                <!-- Информация о пользователе -->
+                <div style="display: flex; align-items: center; gap: 16px; margin-right: 16px;">
+                    <span>@AuthService.UserName</span>
+                    <RadzenBadge BadgeStyle="BadgeStyle.Primary">@AuthService.UserRole</RadzenBadge>
+                    <RadzenButton Text="Выход" Icon="logout" ButtonStyle="ButtonStyle.Light"
+                                  Size="ButtonSize.Small" Click="@(() => Navigation.NavigateTo("/logout", true))" />
+                </div>
             </RadzenStack>
-            <RadzenPanelMenu>
-                <RadzenPanelMenuItem Style="color: #e444;" Text="Дом" Icon="home" Path="/" />
-                <RadzenPanelMenuItem Text="Пользователи" Icon="group" Path="/users" />
-                <RadzenPanelMenuItem Text="Планирование" Icon="calendar_clock" Path="/maintenances" />
-                <RadzenPanelMenuItem Text="Оборудование" Icon="lab_panel" Path="/equipments" />
-                <RadzenPanelMenuItem Text="Отчеты" Icon="lab_profile" Path="/reports" />
-                <RadzenPanelMenuItem Text="Справочники" Icon="developer_guide" Path="/dictionaries" />
-            </RadzenPanelMenu>
-            <div class="rz-p-4">
-                v.0.1
-            </div>
-        </RadzenSidebar>
-        @if (sidebarExpanded)
-        {
-            <div @onclick="@(() => sidebarExpanded = false)" class="rz-dialog-mask" style="position: absolute; z-index: 2"></div>
-        }
-    }
-    else
-    {
-        <RadzenSidebar @bind-Expanded="@sidebarExpanded">
-            <RadzenPanelMenu>
-                <RadzenPanelMenuItem Text="Дом" Icon="home" Path="/" />
-                <RadzenPanelMenuItem Text="Пользователи" Icon="group" Path="/users" />
-                <RadzenPanelMenuItem Text="Планирование" Icon="calendar_clock" Path="/maintenances" />
-                <RadzenPanelMenuItem Text="Оборудование" Icon="lab_panel" Path="/equipments" />
-                <RadzenPanelMenuItem Text="Отчеты" Icon="lab_profile" Path="/reports" />
-                <RadzenPanelMenuItem Text="Справочники" Icon="developer_guide" Path="/dictionaries" />
-            </RadzenPanelMenu>
-            <div class="rz-p-4">
-                v.0.1
-            </div>
-        </RadzenSidebar>
-    }
-    <RadzenBody>
-        <div class="rz-p-2">
-            @Body
-        </div>
-    </RadzenBody>
-</RadzenLayout>
+        </RadzenHeader>
 
+        <!-- Сайдбар с ролями -->
+        <RadzenMediaQuery Query="(max-width: 768px)" Change=@OnMobileChange />
+
+        @if (isMobile)
+        {
+            <RadzenSidebar FullHeight="true" Responsive="false" @bind-Expanded="@sidebarExpanded" style="position: absolute; z-index: 3">
+                <RadzenStack AlignItems="AlignItems.End" class="rz-p-2">
+                    <RadzenButton Icon="west" Variant="Variant.Text" ButtonStyle="ButtonStyle.Secondary" Click="@(() => sidebarExpanded = false)" />
+                </RadzenStack>
+                <RadzenPanelMenu>
+                    <RadzenPanelMenuItem Text="Дом" Icon="home" Path="/" />
+                    @if (AuthService.HasAnyRole("админ", "инженер", "оператор"))
+                    {
+                        <RadzenPanelMenuItem Text="Оборудование" Icon="precision_manufacturing" Path="/equipments" />
+                    }
+                    @if (AuthService.HasAnyRole("админ", "инженер", "оператор"))
+                    {
+                        <RadzenPanelMenuItem Text="Планирование ТО" Icon="calendar_clock" Path="/maintenances" />
+                    }
+                    @if (AuthService.HasRole("админ"))
+                    {
+                        <RadzenPanelMenuItem Text="Пользователи" Icon="group" Path="/users" />
+                    }
+                    @if (AuthService.HasAnyRole("админ", "инженер"))
+                    {
+                        <RadzenPanelMenuItem Text="Отчеты" Icon="description" Path="/reports" />
+                    }
+                </RadzenPanelMenu>
+                <div class="rz-p-4">v.0.1</div>
+            </RadzenSidebar>
+        }
+        else
+        {
+            <RadzenSidebar @bind-Expanded="@sidebarExpanded">
+                <RadzenPanelMenu>
+                    <RadzenPanelMenuItem Text="Дом" Icon="home" Path="/" />
+                    @if (AuthService.HasAnyRole("админ", "инженер", "оператор"))
+                    {
+                        <RadzenPanelMenuItem Text="Оборудование" Icon="precision_manufacturing" Path="/equipments" />
+                    }
+                    @if (AuthService.HasAnyRole("админ", "инженер", "оператор"))
+                    {
+                        <RadzenPanelMenuItem Text="Планирование ТО" Icon="calendar_clock" Path="/maintenances" />
+                    }
+                    @if (AuthService.HasRole("админ"))
+                    {
+                        <RadzenPanelMenuItem Text="Пользователи" Icon="group" Path="/users" />
+                    }
+                    @if (AuthService.HasAnyRole("админ", "инженер"))
+                    {
+                        <RadzenPanelMenuItem Text="Отчеты" Icon="description" Path="/reports" />
+                    }
+                </RadzenPanelMenu>
+                <div class="rz-p-4">v.0.1</div>
+            </RadzenSidebar>
+        }
+
+        <RadzenBody>
+            <div class="rz-p-2">
+                @Body
+            </div>
+        </RadzenBody>
+    </RadzenLayout>
+}
+else
+{
+    @Body
+}
 
 @code {
     bool sidebarExpanded = false;
@@ -80,7 +109,6 @@
     void OnMobileChange(bool matches)
     {
         isMobile = matches;
-        DeviceService.SetMobile(matches);
         StateHasChanged();
     }
 }

@@ -2,6 +2,7 @@
 @inject DialogService DialogService
 @inject NavigationManager Navigation
 @inject Services.DataService DataService
+@inject Services.AuthService AuthService
 
 <link rel="stylesheet" href="css/dialogs.css" />
 
@@ -12,7 +13,12 @@
             <RadzenIcon Icon="account_circle" Style="font-size: 24px; color: #1976d2;" />
         </div>
         <div class="header-text">
-            <div class="header-title">Пользователь</div>
+            <div class="header-title">Пользователь
+                @if (AuthService.CheckIsMe(User.Id))
+                {
+                    <RadzenBadge BadgeStyle="BadgeStyle.Primary" Style="margin-left: 8px;">Вы</RadzenBadge>
+                }
+            </div>
             <div class="header-subtitle">@User.FullName</div>
         </div>
     </div>
@@ -100,19 +106,24 @@
 
     <!-- Кнопки действий -->
     <div class="dialog-actions">
-        <RadzenButton Text="Удалить" Icon="delete" ButtonStyle="ButtonStyle.Danger"
-                      Click="@DeleteSelected" />
+        @if (!AuthService.CheckIsMe(User.Id))
+        {
+            <RadzenButton Text="Удалить" Icon="delete" ButtonStyle="ButtonStyle.Danger"
+                          Click="@DeleteSelected" />
+        }
         <RadzenButton Text="Редактировать" Icon="edit" ButtonStyle="ButtonStyle.Primary"
                       Click="@EditSelected" />
-        @if (!User.IsActive)
-        {
-            <RadzenButton Text="Активировать" Icon="check_circle" ButtonStyle="ButtonStyle.Success"
-                          Click="@(() => ToggleUserStatus(true))" />
-        }
-        else
-        {
-            <RadzenButton Text="Заблокировать" Icon="block" ButtonStyle="ButtonStyle.Warning"
-                          Click="@(() => ToggleUserStatus(false))" />
+        @if (!AuthService.CheckIsMe(User.Id)) {
+            @if (!User.IsActive)
+            {
+                <RadzenButton Text="Активировать" Icon="check_circle" ButtonStyle="ButtonStyle.Success"
+                              Click="@(() => ToggleUserStatus(true))" />
+            }
+            else
+            {
+                <RadzenButton Text="Заблокировать" Icon="block" ButtonStyle="ButtonStyle.Warning"
+                              Click="@(() => ToggleUserStatus(false))" />
+            }
         }
     </div>
 </div>

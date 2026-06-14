@@ -14,7 +14,7 @@ namespace MaintenanceApp.Data.Models
 
         [Required(ErrorMessage = "Пароль обязателен")]
         [Display(Name = "Пароль")]
-        public string PasswordHash { get; set; }     // Хэш пароля
+        public string Password { get; set; }     // Хэш пароля
 
         [Required(ErrorMessage = "Электронная почта обязательна")]
         [Display(Name = "Электронная почта")]
@@ -45,6 +45,6 @@ namespace MaintenanceApp.Data.Models
         [Display(Name = "Дата блокировки")]
         public DateTime? BlockedAt { get; set; }     // Дата блокировки (null, если не заблокирован)
 
-        public bool IsActive { get; set; }            // Активен
+        public bool IsActive { get; set; } = true;           // Активен
     }
 }

@@ -22,6 +22,8 @@ namespace MaintenanceApp
             builder.Services.AddSingleton<QrService>();
             builder.Services.AddSingleton<DataService>();
             builder.Services.AddSingleton<AppSettingsService>();
+            builder.Services.AddSingleton<DataService>();
+            builder.Services.AddSingleton<AuthService>();
 
 #if DEBUG
             builder.Services.AddBlazorWebViewDeveloperTools();
