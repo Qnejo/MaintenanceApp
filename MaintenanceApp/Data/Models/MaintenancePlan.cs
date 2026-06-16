@@ -17,6 +17,9 @@ namespace MaintenanceApp.Data.Models
         [Display(Name = "Тип ТО")]
         public string MaintenanceType { get; set; }
 
+        [Display(Name = "Периодичность")]
+        public string Periodicity { get; set; } = "Нет";
+
         [Required(ErrorMessage = "Плановая дата обязательна")]
         [Display(Name = "Плановая дата")]
         public DateTime PlannedDate { get; set; }

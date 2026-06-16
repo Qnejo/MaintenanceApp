@@ -30,7 +30,18 @@ namespace MaintenanceApp
     		builder.Logging.AddDebug();
 #endif
 
-            return builder.Build();
+            var app = builder.Build();
+
+            // ========== ИНИЦИАЛИЗАЦИЯ БД (синхронная) ==========
+            using (var scope = app.Services.CreateScope())
+            {
+                var dataService = scope.ServiceProvider.GetRequiredService<DataService>();
+                dataService.EnsureDatabaseCreated();  // ← синхронный метод
+            }
+            // =====================================================
+
+            return app;
+
         }
     }
 }
