@@ -1,5 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using MaintenanceApp.Services;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Diagnostics.Metrics;
 
 namespace MaintenanceApp.Data.Models
 {
@@ -23,6 +25,10 @@ namespace MaintenanceApp.Data.Models
         [Required(ErrorMessage = "Плановая дата обязательна")]
         [Display(Name = "Плановая дата")]
         public DateTime PlannedDate { get; set; }
+
+        [Required(ErrorMessage = "Время выполнения обязательно")]
+        [Display(Name = "Время выполнения")]
+        public DateTime LeadTime { get; set; }
 
         [Required(ErrorMessage = "Статус обязателен")]
         [Display(Name = "Статус")]
@@ -65,5 +71,8 @@ namespace MaintenanceApp.Data.Models
 
         [NotMapped]
         public string DisplayName => $"{Equipment?.Name} - {MaintenanceType}";
+
+        public static List<string> TimeMeasurementUnits = new() { "Часы", "Минуты", "Сутки" };
     }
+
 }

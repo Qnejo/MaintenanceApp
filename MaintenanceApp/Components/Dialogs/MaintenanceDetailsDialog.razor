@@ -2,6 +2,9 @@
 @inject DialogService DialogService
 @inject NavigationManager Navigation
 @inject Services.DataService DataService
+@inject Services.MaintenanceService MaintenanceService
+@inject Services.AuthService AuthService
+
 
 <link rel="stylesheet" href="css/dialogs.css" />
 
@@ -42,6 +45,14 @@
             <div class="info-label">Тип ТО</div>
             <div class="info-value">
                 <span class="type-badge">@Maintenance.MaintenanceType</span>
+            </div>
+        </div>
+
+        <!-- Периодичность -->
+        <div class="info-item">
+            <div class="info-label">Периодичность</div>
+            <div class="info-value">
+                <span class="type-badge">@Maintenance.Periodicity</span>
             </div>
         </div>
 
@@ -91,7 +102,10 @@
             <div class="info-label">Ответственный</div>
             <div class="info-value">
                 <RadzenIcon Icon="person" Style="font-size: 14px; margin-right: 4px; color: #666;" />
-                @Maintenance.Responsible.FullName
+                @Maintenance.Responsible.DisplayName
+                <br>
+                <RadzenIcon Icon="work" Style="font-size: 14px; margin-right: 4px; color: #666;" />
+                @Maintenance.Responsible.Department
             </div>
         </div>
 
@@ -131,14 +145,25 @@
 
     <!-- Кнопки действий -->
     <div class="dialog-actions">
-        <RadzenButton Text="Удалить" Icon="delete" ButtonStyle="ButtonStyle.Danger"
-                      Click="@DeleteSelected" />
-        <RadzenButton Text="Редактировать" Icon="edit" ButtonStyle="ButtonStyle.Primary"
-                      Click="@EditSelected" />
-        @if (Maintenance.Status != "Выполнено")
+        @if (AuthService.HasRole("админ"))
         {
-            <RadzenButton Text="Выполнено" Icon="check_circle" ButtonStyle="ButtonStyle.Success"
-                          Click="@(() => { DialogService.Close(null); CompleteRequested.InvokeAsync(Maintenance); })" />
+            <RadzenButton Text="Удалить" Icon="delete" ButtonStyle="ButtonStyle.Danger"
+                          Click="@DeleteSelected" />
+            @if (Maintenance.Status != "Выполнено")
+            {
+                <RadzenButton Text="Редактировать" Icon="edit" ButtonStyle="ButtonStyle.Primary"
+                              Click="@EditSelected" />
+                <RadzenButton Text="Выполнено" Icon="check_circle" ButtonStyle="ButtonStyle.Success"
+                              Click="@(() => MarkCompleted(Maintenance))" />
+            }
+        }
+        else if (AuthService.HasRole("инженер"))
+        {
+            @if (Maintenance.Status != "Выполнено")
+            {
+                <RadzenButton Text="Редактировать" Icon="edit" ButtonStyle="ButtonStyle.Primary"
+                              Click="@EditSelected" />
+            }
         }
     </div>
 </div>
@@ -179,6 +204,21 @@
             {
                 Navigation.NavigateTo("/maintenances", forceLoad: true);
             }
+        }
+    }
+
+    private async Task MarkCompleted(MaintenancePlan plan)
+    {
+        if (plan.PlannedDate > DateTime.Now) {
+            await DialogService.Alert("Невозможно выполнить ТО. Дата обслуживания еще не настала.", "Ошибка");
+            return;
+        }
+
+        var confirm = await DialogService.Confirm($"Отметить как выполненное ТО \"{plan.MaintenanceType}\"?", "Подтверждение");
+        if (confirm == true)
+        {
+            await MaintenanceService.CompleteMaintenancePlanAsync(plan);
+            Navigation.NavigateTo("/maintenances", forceLoad: true);
         }
     }
 }

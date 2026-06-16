@@ -32,11 +32,22 @@
             }
         </div>
 
+        <div class="form-field @(errors.ContainsKey(nameof(Maintenance.Periodicity)) ? "has-error" : "")">
+            <RadzenLabel Text="Периодичность *" />
+            <RadzenDropDown @bind-Value="@Maintenance.Periodicity"
+                            Data="@periodicityOptions"
+                            Style="width: 100%;" />
+            @if (errors.ContainsKey(nameof(Maintenance.Periodicity)))
+            {
+                <div class="error-message">@errors[nameof(Maintenance.Periodicity)]</div>
+            }
+        </div>
+
         <div class="form-field @(errors.ContainsKey(nameof(Maintenance.MaintenanceType)) ? "has-error" : "")">
             <RadzenLabel Text="Тип ТО *" />
             <RadzenTextBox @bind-Value="@Maintenance.MaintenanceType"
                            Style="width: 100%;"
-                           Placeholder="Например: Ежемесячное ТО" />
+                           Placeholder="Например: Смазка" />
             @if (errors.ContainsKey(nameof(Maintenance.MaintenanceType)))
             {
                 <div class="error-message">@errors[nameof(Maintenance.MaintenanceType)]</div>
@@ -54,11 +65,29 @@
             }
         </div>
 
+        <div class="form-field @(errors.ContainsKey(nameof(Maintenance.LeadTime)) ? "has-error" : "")">
+            <div class="form-field @(errors.ContainsKey(nameof(Maintenance.MaintenanceType)) ? "has-error" : "")">
+                <RadzenLabel Text="Время выполнения *" />
+                <RadzenTextBox @bind-Value="@Maintenance.MaintenanceType"
+                               Style="width: 100%;"
+                               Placeholder="Например: Смазка" />
+                <RadzenDropDown @bind-Value="@MaintenancePlan.TimeMeasurementUnits"
+                                Data="MaintenancePlan.TimeMeasurementUnits"
+                                TextProperty="MaintenancePlan.TimeMeasurementUnits[0]"
+                                Style="width: 100%;"
+                                Placeholder="Выберите ответственного" />
+                @if (errors.ContainsKey(nameof(Maintenance.MaintenanceType)))
+                {
+                    <div class="error-message">@errors[nameof(Maintenance.MaintenanceType)]</div>
+                }
+            </div>
+        </div>
+
         <div class="form-field">
             <RadzenLabel Text="Ответственный" />
             <RadzenDropDown @bind-Value="@Maintenance.ResponsibleId"
                             Data="@users"
-                            TextProperty="FullName"
+                            TextProperty="DisplayName"
                             ValueProperty="Id"
                             Style="width: 100%;"
                             Placeholder="Выберите ответственного" />
@@ -124,10 +153,22 @@ else
                     <RadzenLabel Text="Тип ТО *" />
                     <RadzenTextBox @bind-Value="@Maintenance.MaintenanceType"
                                    Style="width: 100%;"
-                                   Placeholder="Например: Ежемесячное ТО" />
+                                   Placeholder="Например: Смазка" />
                     @if (errors.ContainsKey(nameof(Maintenance.MaintenanceType)))
                     {
                         <div class="error-message">@errors[nameof(Maintenance.MaintenanceType)]</div>
+                    }
+                </div>
+
+                <div class="form-field @(errors.ContainsKey(nameof(Maintenance.Periodicity)) ? "has-error" : "")">
+                    <RadzenLabel Text="Периодичность *" />
+                    <RadzenDropDown @bind-Value="@Maintenance.Periodicity"
+                                    Data="@periodicityOptions"
+                                    Style="width: 100%;"
+                                    Placeholder="Выберите периодичность" />
+                    @if (errors.ContainsKey(nameof(Maintenance.Periodicity)))
+                    {
+                        <div class="error-message">@errors[nameof(Maintenance.Periodicity)]</div>
                     }
                 </div>
 
@@ -148,7 +189,7 @@ else
                     <RadzenLabel Text="Ответственный" />
                     <RadzenDropDown @bind-Value="@Maintenance.ResponsibleId"
                                     Data="@users"
-                                    TextProperty="FullName"
+                                    TextProperty="DisplayName"
                                     ValueProperty="Id"
                                     Style="width: 100%;"
                                     Placeholder="Выберите ответственного" />
@@ -245,6 +286,8 @@ else
     private List<Equipment> equipmentList = new();
     private List<User> users = new();
     private List<string> statuses = new() { "Запланировано", "Выполнено", "Просрочено", "Отменено" };
+
+    private List<string> periodicityOptions = new() { "Нет", "Ежедневно", "Еженедельно", "Ежемесячно", "Ежеквартально", "Ежегодно" };
 
     protected override async Task OnInitializedAsync()
     {

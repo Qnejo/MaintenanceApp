@@ -46,5 +46,8 @@ namespace MaintenanceApp.Data.Models
         public DateTime? BlockedAt { get; set; }     // Дата блокировки (null, если не заблокирован)
 
         public bool IsActive { get; set; } = true;           // Активен
+
+        [NotMapped]
+        public string DisplayName => $"{FullName} ({Role})"; // Для отображения в списках
     }
 }

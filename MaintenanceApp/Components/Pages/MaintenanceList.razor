@@ -4,6 +4,8 @@
 @inject DialogService DialogService
 @inject NavigationManager Navigation
 @inject Services.DataService DataService
+@inject Services.MaintenanceService MaintenanceService
+@inject Services.AuthService AuthService
 
 <link rel="stylesheet" href="css/maintenance.css" />
 
@@ -26,10 +28,10 @@
 
     <!-- Фильтры -->
     <div class="filters-row">
-        <RadzenDropDown @bind-Value="@selectedPeriod"
+        <RadzenDropDown TValue="string" @bind-Value="@selectedPeriod"
                         Data="@periods"
                         Placeholder="Период" />
-        <RadzenDropDown @bind-Value="@selectedStatus"
+        <RadzenDropDown TValue="string" @bind-Value="@selectedStatus"
                         Data="@statuses"
                         Placeholder="Все статусы" />
         <RadzenButton Text="Применить" Icon="filter_list" ButtonStyle="ButtonStyle.Primary" Click="@ApplyFilters" />
@@ -64,6 +66,10 @@
                                 <span class="row-value">@item.MaintenanceType</span>
                             </div>
                             <div class="card-row">
+                                <span class="row-label">🕒 Периодичность</span>
+                                <span class="row-value">@item.Periodicity</span>
+                            </div>
+                            <div class="card-row">
                                 <span class="row-label">📅 Плановая дата</span>
                                 <span class="row-value">@item.PlannedDate.ToString("dd.MM.yyyy")</span>
                             </div>
@@ -74,12 +80,20 @@
                         </div>
                         
                         <div class="card-footer" @onclick:stopPropagation="true">
-                            <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
-                                          Tooltip="Редактировать" Click="@(() => EditMaintenance(item))" />
                             @if (item.Status != "Выполнено")
                             {
+                                @if (AuthService.HasAnyRole("админ", "инженер"))
+                                {
+                                    <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                                  Tooltip="Редактировать" Click="@(() => EditMaintenance(item))" />
+                                }
+
                                 <RadzenButton Icon="check_circle" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
                                               Tooltip="Отметить выполненным" Click="@(() => MarkCompleted(item))" />
+                            }
+                            else
+                            {
+                                <span>Нет доступных действий</span>
                             }
                         </div>
                     </RadzenCard>
@@ -134,6 +148,7 @@
                     <RadzenDataGridColumn TItem="MaintenancePlan" Property="Equipment.Name" Title="Оборудование" />
                     <RadzenDataGridColumn TItem="MaintenancePlan" Property="Equipment.Location" Title="Расположение" />
                     <RadzenDataGridColumn TItem="MaintenancePlan" Property="MaintenanceType" Title="Тип ТО" />
+                    <RadzenDataGridColumn TItem="MaintenancePlan" Property="Periodicity" Title="Периодичность" />
                     <RadzenDataGridColumn TItem="MaintenancePlan" Property="PlannedDate" Title="Плановая дата" FormatString="{0:dd.MM.yyyy}" />
                     <RadzenDataGridColumn TItem="MaintenancePlan" Property="Status" Title="Статус">
                         <Template Context="item">
@@ -144,12 +159,20 @@
                     <RadzenDataGridColumn TItem="MaintenancePlan" Title="Действия" Width="100px">
                         <Template Context="item">
                             <div class="table-actions" @onclick:stopPropagation="true">
-                                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
-                                              Tooltip="Редактировать" Click="@(() => EditMaintenance(item))" />
                                 @if (item.Status != "Выполнено")
                                 {
+                                    @if (AuthService.HasAnyRole("админ", "инженер"))
+                                    {
+                                        <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                                      Tooltip="Редактировать" Click="@(() => EditMaintenance(item))" />
+                                    }
+
                                     <RadzenButton Icon="check_circle" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
                                                   Tooltip="Отметить выполненным" Click="@(() => MarkCompleted(item))" />
+                                }
+                                else
+                                {
+                                    <span>Нет</span>
                                 }
                             </div>
                         </Template>
@@ -251,10 +274,10 @@
 
         filteredMaintenances = query.OrderBy(m => m.PlannedDate).ToList();
         totalItems = filteredMaintenances.Count;
-        
+
         currentPageIndex = 0;
         UpdatePagination();
-        
+
         StateHasChanged();
     }
 
@@ -314,11 +337,16 @@
 
     private async Task MarkCompleted(MaintenancePlan plan)
     {
+        if (plan.PlannedDate > DateTime.Now)
+        {
+            await DialogService.Alert("Невозможно выполнить ТО. Дата обслуживания еще не настала.", "Ошибка");
+            return;
+        }
+
         var confirm = await DialogService.Confirm($"Отметить как выполненное ТО \"{plan.MaintenanceType}\"?", "Подтверждение");
         if (confirm == true)
         {
-            plan.Status = "Выполнено";
-            await DataService.UpdateMaintenancePlanAsync(plan);
+            await MaintenanceService.CompleteMaintenancePlanAsync(plan);
             await LoadData();
         }
     }
