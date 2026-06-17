@@ -149,20 +149,26 @@
         {
             <RadzenButton Text="Удалить" Icon="delete" ButtonStyle="ButtonStyle.Danger"
                           Click="@DeleteSelected" />
-            @if (Maintenance.Status != "Выполнено")
+            @if (Maintenance.Status != "Выполнено" && Maintenance.Status != "Отменено")
             {
                 <RadzenButton Text="Редактировать" Icon="edit" ButtonStyle="ButtonStyle.Primary"
                               Click="@EditSelected" />
+                <RadzenButton Text="Отменить" Icon="cancel" ButtonStyle="ButtonStyle.Warning"
+                              Click="@(() => MarkCanceled(Maintenance))" />
                 <RadzenButton Text="Выполнено" Icon="check_circle" ButtonStyle="ButtonStyle.Success"
                               Click="@(() => MarkCompleted(Maintenance))" />
             }
         }
         else if (AuthService.HasRole("инженер"))
         {
-            @if (Maintenance.Status != "Выполнено")
+            @if (Maintenance.Status != "Выполнено" && Maintenance.Status != "Отменено")
             {
                 <RadzenButton Text="Редактировать" Icon="edit" ButtonStyle="ButtonStyle.Primary"
                               Click="@EditSelected" />
+                <RadzenButton Text="Отменить" Icon="cancel" ButtonStyle="ButtonStyle.Warning"
+                              Click="@(() => MarkCanceled(Maintenance))" />
+                <RadzenButton Text="Выполнено" Icon="check_circle" ButtonStyle="ButtonStyle.Success"
+                              Click="@(() => MarkCompleted(Maintenance))" />
             }
         }
     </div>
@@ -218,7 +224,19 @@
         if (confirm == true)
         {
             await MaintenanceService.CompleteMaintenancePlanAsync(plan);
-            Navigation.NavigateTo("/maintenances", forceLoad: true);
+            DialogService.Close();
+            StateHasChanged();
+        }
+    }
+
+    private async Task MarkCanceled(MaintenancePlan plan)
+    {
+        var confirm = await DialogService.Confirm($"Отметить ТО \"{plan.MaintenanceType}\"?", "Подтверждение");
+        if (confirm == true)
+        {
+            await MaintenanceService.CancelMaintenancePlanAsync(plan);
+            DialogService.Close();
+            StateHasChanged();
         }
     }
 }

@@ -32,7 +32,7 @@
                         Data="@periods"
                         Placeholder="Период" />
         <RadzenDropDown TValue="string" @bind-Value="@selectedStatus"
-                        Data="@statuses"
+                        Data="@MaintenancePlan.Statuses"
                         Placeholder="Все статусы" />
         <RadzenButton Text="Применить" Icon="filter_list" ButtonStyle="ButtonStyle.Primary" Click="@ApplyFilters" />
         <RadzenButton Text="Сбросить" Icon="refresh" ButtonStyle="ButtonStyle.Secondary" Click="@ResetFilters" />
@@ -80,7 +80,7 @@
                         </div>
                         
                         <div class="card-footer" @onclick:stopPropagation="true">
-                            @if (item.Status != "Выполнено")
+                            @if (item.Status != "Выполнено" && item.Status != "Отменено")
                             {
                                 @if (AuthService.HasAnyRole("админ", "инженер"))
                                 {
@@ -88,8 +88,11 @@
                                                   Tooltip="Редактировать" Click="@(() => EditMaintenance(item))" />
                                 }
 
+                                <RadzenButton Icon="cancel" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                                              Tooltip="Отменить" Click="@(() => MarkCanceled(item))" />
                                 <RadzenButton Icon="check_circle" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
-                                              Tooltip="Отметить выполненным" Click="@(() => MarkCompleted(item))" />
+                                              Tooltip="Отменить выполненным" Click="@(() => MarkCompleted(item))" />
+
                             }
                             else
                             {
@@ -138,10 +141,28 @@
                             PageSizeText="записей на странице"
                             PagingSummaryFormat="Страница {0} из {1} (всего {2} записей)"
                             PageSizeOptions="@pageSizeOptions"
+                            AllowFiltering="true"
                             RowClick="@(args => OpenDetails(args.Data))"
                             Style="margin-top: 0;
                                    border-radius: 12px;
-                                   overflow: hidden;">
+                                   overflow: hidden;"
+                            FilterText="Фильтр"
+                            AndOperatorText="И"
+                            OrOperatorText="ИЛИ"
+                            ApplyFilterText="Применить"
+                            ClearFilterText="Очистить"
+                            EqualsText="Равно"
+                            NotEqualsText="Не равно"
+                            ContainsText="Содержит"
+                            DoesNotContainText="Не содержит"
+                            StartsWithText="Начинается с"
+                            EndsWithText="Заканчивается на"
+                            LessThanText="Меньше"
+                            LessThanOrEqualsText="Меньше или равно"
+                            GreaterThanText="Больше"
+                            GreaterThanOrEqualsText="Больше или равно"
+                            IsNullText="Пусто"
+                            IsNotNullText="Не пусто">
                 
                 <Columns>
                     <RadzenDataGridColumn TItem="MaintenancePlan" Property="Id" Title="ID" Width="80px" />
@@ -204,7 +225,6 @@
     private List<int> pageSizeOptions = new() { 12, 24, 48, 96 };
 
     private List<string> periods = new() { "Все", "Эта неделя", "Следующая неделя", "Этот месяц", "Следующий месяц", "Квартал" };
-    private List<string> statuses = new() { "Все", "Запланировано", "Выполнено", "Просрочено", "Отменено" };
 
     private List<MaintenancePlan> maintenances = new();
     private List<MaintenancePlan> filteredMaintenances = new();
@@ -348,6 +368,17 @@
         {
             await MaintenanceService.CompleteMaintenancePlanAsync(plan);
             await LoadData();
+        }
+    }
+
+    private async Task MarkCanceled(MaintenancePlan plan)
+    {
+        var confirm = await DialogService.Confirm($"Отметить ТО \"{plan.MaintenanceType}\"?", "Подтверждение");
+        if (confirm == true)
+        {
+            await MaintenanceService.CancelMaintenancePlanAsync(plan);
+            DialogService.Close();
+            StateHasChanged();
         }
     }
 

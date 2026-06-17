@@ -43,6 +43,7 @@ namespace MaintenanceApp.Services
             return newPlan;
         }
 
+
         public async Task CompleteMaintenancePlanAsync(MaintenancePlan plan)
         {
             plan.Status = "Выполнено";
@@ -50,11 +51,17 @@ namespace MaintenanceApp.Services
             await _dataService.UpdateMaintenancePlanAsync(plan);
 
             var nextPlan = CreateNextMaintenancePlan(plan);
-            System.Diagnostics.Debug.WriteLine(nextPlan);
             if (nextPlan != null)
             {
                 await _dataService.AddMaintenancePlanAsync(nextPlan);
             }
+        }
+
+        public async Task CancelMaintenancePlanAsync(MaintenancePlan plan)
+        {
+            plan.Status = "Отменено";
+            plan.CanceledDate = DateTime.Now;
+            await _dataService.UpdateMaintenancePlanAsync(plan);
         }
     }
 }
